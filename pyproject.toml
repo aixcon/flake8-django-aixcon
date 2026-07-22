@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "flake8-django-aixcon"
+version = "0.1.0"
+description = "Custom flake8 plugin enforcing Aixcon Django project conventions"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "flake8>=7.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["flake8_django_aixcon*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py", "*_test.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = [
+    "-v",
+    "--strict-markers",
+    "--tb=short",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.1",
+]
+
+[project.entry-points."flake8.extension"]
+DJA = "flake8_django_aixcon.checks:DjangoAixconChecker"
