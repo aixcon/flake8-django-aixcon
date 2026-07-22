@@ -30,6 +30,7 @@ uv add --dev flake8-django-aixcon
 | **DJA010** | Tag constants used in `@extend_schema(tags=...)` (matching `APP_<X>_TAG`) must be defined in `tags.py` or a `tags/` package at the app root    |
 | **DJA011** | `@extend_schema(tags=...)`/`@extend_schema_view(tags=...)` must reference an imported constant (e.g., from `tags.py`), not a hardcoded string literal |
 | **DJA012** | Tag references in `@extend_schema(tags=...)`/`@extend_schema_view(tags=...)` must be imported from a tags module (`tags.py` or `app.tags`), not from `views.py` or elsewhere |
+| **DJA013** | ViewSet action methods must not use `@extend_schema` directly — document actions via `@extend_schema_view` at the class level instead              |
 
 ## Examples
 
@@ -147,6 +148,46 @@ from broadcasting.tags import APP_VIDEO_TAG
 
 @extend_schema(tags=[APP_VIDEO_TAG])
 def get(self, request): ...
+```
+
+### DJA013
+
+**Bad:**
+
+```python
+from rest_framework import viewsets
+from drf_spectacular.utils import extend_schema
+
+class FooViewSet(viewsets.ModelViewSet):
+    queryset = Foo.objects.all()
+    serializer_class = FooSerializer
+
+    @extend_schema(summary="Foo 목록 조회")
+    def list(self, request):
+        return super().list(request)
+
+    @extend_schema(summary="Foo 생성")
+    def create(self, request):
+        return super().create(request)
+```
+
+**Good:**
+
+```python
+from rest_framework import viewsets
+from drf_spectacular.utils import extend_schema, extend_schema_view
+
+@extend_schema_view(
+    list=extend_schema(summary="Foo 목록 조회", tags=["Foo"]),
+    retrieve=extend_schema(summary="Foo 상세 조회", tags=["Foo"]),
+    create=extend_schema(summary="Foo 생성", tags=["Foo"]),
+    update=extend_schema(summary="Foo 수정", tags=["Foo"]),
+    partial_update=extend_schema(summary="Foo 부분 수정", tags=["Foo"]),
+    destroy=extend_schema(summary="Foo 삭제", tags=["Foo"]),
+)
+class FooViewSet(viewsets.ModelViewSet):
+    queryset = Foo.objects.all()
+    serializer_class = FooSerializer
 ```
 
 ## Running the Plugin

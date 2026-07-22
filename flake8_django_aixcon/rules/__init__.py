@@ -12,6 +12,7 @@ from .dja009 import Dja009TestLocationChecker
 from .dja010 import Dja010TagChecker
 from .dja011 import Dja011LiteralTagChecker
 from .dja012 import Dja012TagImportChecker
+from .dja013 import Dja013ActionSchemaChecker
 
 __all__ = [
     "Dja001BareCastChecker",
@@ -26,4 +27,5 @@ __all__ = [
     "Dja010TagChecker",
     "Dja011LiteralTagChecker",
     "Dja012TagImportChecker",
+    "Dja013ActionSchemaChecker",
 ]
