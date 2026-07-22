@@ -16,27 +16,29 @@ uv add --dev flake8-django-aixcon
 
 ## Rules
 
-| Code | Description |
-|------|-------------|
-| **DJA001** | Avoid bare `int()`/`float()` cast on request query/data params — use a `serializers.Serializer` instead to prevent 500 errors on invalid input |
-| **DJA002** | Pass `FilterSet` classes through `filterset_to_parameters()` instead of hardcoding them in `@extend_schema(parameters=...)` |
+| Code       | Description                                                                                                                                     |
+|------------|-------------------------------------------------------------------------------------------------------------------------------------------------|
+| **DJA001** | Avoid bare `int()`/`float()` cast on request query/data params — use a `serializers.Serializer` instead to prevent 500 errors on invalid input  |
+| **DJA002** | Pass `FilterSet` classes through `filterset_to_parameters()` instead of hardcoding them in `@extend_schema(parameters=...)`                     |
 | **DJA003** | Use `/me/` endpoint pattern for sensitive user operations instead of exposing user id in URL (e.g., `/me/password/` not `/user/<pk>/password/`) |
-| **DJA004** | Custom pagination classes must be defined in `pagination.py` or a `pagination/` package at the app root |
-| **DJA005** | APIView/ViewSet classes must be defined in `views.py` or a `views/` package at the app root |
-| **DJA006** | Custom serializer classes must be defined in `serializers.py` or a `serializers/` package at the app root |
-| **DJA007** | URL pattern registrations must be defined in `urls.py` or a `urls/` package at the app root |
-| **DJA008** | Convention modules (views, serializers, urls, pagination) must be at Django app root (directory containing `apps.py`) |
+| **DJA004** | Custom pagination classes must be defined in `pagination.py` or a `pagination/` package at the app root                                         |
+| **DJA005** | APIView/ViewSet classes must be defined in `views.py` or a `views/` package at the app root                                                     |
+| **DJA006** | Custom serializer classes must be defined in `serializers.py` or a `serializers/` package at the app root                                       |
+| **DJA007** | URL pattern registrations must be defined in `urls.py` or a `urls/` package at the app root                                                     |
+| **DJA008** | Convention modules (views, serializers, urls, pagination) must be at Django app root (directory containing `apps.py`)                           |
 
 ## Examples
 
 ### DJA001
 
 **Bad:**
+
 ```python
 page = int(request.query_params.get("page", 1))  # ValueError on "abc" → 500
 ```
 
 **Good:**
+
 ```python
 class QuerySerializer(serializers.Serializer):
     page = serializers.IntegerField(required=False, default=1)
@@ -49,12 +51,14 @@ if serializer.is_valid():
 ### DJA002
 
 **Bad:**
+
 ```python
 @extend_schema(parameters=[MyFilterSet])
 def get(self, request): ...
 ```
 
 **Good:**
+
 ```python
 from my_app.utils import filterset_to_parameters
 
@@ -65,11 +69,13 @@ def get(self, request): ...
 ### DJA003
 
 **Bad:**
+
 ```python
 path("user/<pk>/password/", PasswordChangeView.as_view())
 ```
 
 **Good:**
+
 ```python
 path("user/me/password/", PasswordChangeView.as_view())
 ```

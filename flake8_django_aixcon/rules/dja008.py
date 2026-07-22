@@ -8,8 +8,8 @@ class Dja008AppRootChecker(ast.NodeVisitor):
     """Check DJA008: view/serializer/url/pagination modules must be at Django app root."""
 
     # Convention-based file/package names that must be at the app root
-    CONVENTION_FILES = {"views.py", "serializers.py", "urls.py", "pagination.py"}
-    CONVENTION_PACKAGES = {"views", "serializers", "urls", "pagination"}
+    CONVENTION_FILES = {"views.py", "serializers.py", "urls.py", "pagination.py", "tests.py"}
+    CONVENTION_PACKAGES = {"views", "serializers", "urls", "pagination", "tests"}
 
     def __init__(self, tree: ast.AST, filename: str = ""):
         """Initialize checker with AST tree."""
