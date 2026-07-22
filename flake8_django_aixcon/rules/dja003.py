@@ -32,8 +32,8 @@ class Dja003SensitiveUrlChecker(ast.NodeVisitor):
                         pattern
                     ) and self._contains_sensitive_keyword(pattern):
                         msg = (
-                            "DJA003 sensitive user action should use /me/ endpoint with request.user "
-                            "instead of exposing user id in the URL"
+                            "DJA003 sensitive user action should use /me/ endpoint "
+                            "with request.user instead of exposing user id in the URL"
                         )
                         self.violations.append((node.lineno, node.col_offset, msg))
 

@@ -1,6 +1,7 @@
 """Tests for DJA004: pagination class location check."""
 
 import ast
+
 from flake8_django_aixcon.checks import DjangoAixconChecker
 
 

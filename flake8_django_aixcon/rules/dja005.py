@@ -31,7 +31,10 @@ class Dja005ViewChecker(ast.NodeVisitor):
             if base_name in self.VIEW_BASES:
                 # If not in a valid view location, flag it
                 if not self._is_valid_view_location(self.filename):
-                    msg = "DJA005 custom view class should be defined in views.py or views packages, not defined here"
+                    msg = (
+                        "DJA005 custom view class should be defined in views.py "
+                        "or views packages, not defined here"
+                    )
                     self.violations.append((node.lineno, node.col_offset, msg))
                 break
 

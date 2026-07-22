@@ -23,7 +23,10 @@ class Dja007UrlChecker(ast.NodeVisitor):
 
         if func_name in ("path", "re_path", "include"):
             if not self._is_valid_url_location(self.filename):
-                msg = "DJA007 url pattern registration (path/re_path/include) should be defined in urls.py or a urls package, not defined here"
+                msg = (
+                    "DJA007 url pattern registration (path/re_path/include) should "
+                    "be defined in urls.py or a urls package, not defined here"
+                )
                 self.violations.append((node.lineno, node.col_offset, msg))
 
         self.generic_visit(node)

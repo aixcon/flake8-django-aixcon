@@ -1,6 +1,7 @@
 """Tests for DJA006: serializer class location check."""
 
 import ast
+
 from flake8_django_aixcon.checks import DjangoAixconChecker
 
 

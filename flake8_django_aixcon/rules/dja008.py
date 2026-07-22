@@ -41,7 +41,11 @@ class Dja008AppRootChecker(ast.NodeVisitor):
 
         # If we found an ancestor with apps.py, this is a violation
         if found_apps_py_ancestor:
-            msg = "DJA008 view/serializer/url/pagination modules must be defined directly in the Django app root (the directory containing apps.py), not in a nested subdirectory"
+            msg = (
+                "DJA008 view/serializer/url/pagination modules must be defined "
+                "directly in the Django app root (the directory containing "
+                "apps.py), not in a nested subdirectory"
+            )
             self.violations.append((1, 0, msg))
 
     def _get_convention_root(self, filename: str) -> str | None:
@@ -52,7 +56,8 @@ class Dja008AppRootChecker(ast.NodeVisitor):
           return os.path.dirname(filename) (the file's parent dir, which may be the app root)
         - If the parent dir name is one of {views, serializers, urls, pagination}
           (i.e., the file is inside one of those package directories):
-          return os.path.dirname(os.path.dirname(filename)) (the package dir's parent, likely the app root)
+          return os.path.dirname(os.path.dirname(filename)) (the package dir's
+          parent, likely the app root)
         - Otherwise: return None (this file isn't one this rule cares about)
         """
         basename = os.path.basename(filename)

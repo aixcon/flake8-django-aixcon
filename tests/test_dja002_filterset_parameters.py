@@ -1,6 +1,7 @@
-"""Tests for DJA002: FilterSet passed directly to parameters= instead of via filterset_to_parameters()"""
+"""Tests for DJA002: FilterSet passed to parameters= instead of filterset_to_parameters()."""
 
 import ast
+
 from flake8_django_aixcon.checks import DjangoAixconChecker
 
 

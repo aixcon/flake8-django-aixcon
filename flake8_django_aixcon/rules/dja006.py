@@ -29,7 +29,10 @@ class Dja006SerializerChecker(ast.NodeVisitor):
             if base_name in self.SERIALIZER_BASES:
                 # If not in a valid serializer location, flag it
                 if not self._is_valid_serializer_location(self.filename):
-                    msg = "DJA006 custom serializer class should be defined in serializers.py or serializers packages, not defined here"
+                    msg = (
+                        "DJA006 custom serializer class should be defined in "
+                        "serializers.py or serializers packages, not defined here"
+                    )
                     self.violations.append((node.lineno, node.col_offset, msg))
                 break
 

@@ -29,7 +29,10 @@ class Dja004PaginationChecker(ast.NodeVisitor):
             if base_name in self.PAGINATION_BASES:
                 # If not in a valid pagination location, flag it
                 if not self._is_valid_pagination_location(self.filename):
-                    msg = "DJA004 custom pagination class should be defined in pagination.py, not defined here"
+                    msg = (
+                        "DJA004 custom pagination class should be defined in "
+                        "pagination.py, not defined here"
+                    )
                     self.violations.append((node.lineno, node.col_offset, msg))
                 break
 

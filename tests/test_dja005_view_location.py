@@ -1,6 +1,7 @@
 """Tests for DJA005: view class location check."""
 
 import ast
+
 from flake8_django_aixcon.checks import DjangoAixconChecker
 
 

@@ -1,6 +1,7 @@
 """Tests for DJA007: URL pattern registration location check."""
 
 import ast
+
 from flake8_django_aixcon.checks import DjangoAixconChecker
 
 

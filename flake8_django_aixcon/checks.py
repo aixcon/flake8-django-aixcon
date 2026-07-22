@@ -1,7 +1,7 @@
 """Flake8 plugin entry point for Aixcon Django conventions."""
 
 import ast
-from typing import Generator
+from collections.abc import Generator
 
 from flake8_django_aixcon.rules import (
     Dja001BareCastChecker,

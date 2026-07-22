@@ -51,7 +51,7 @@ class Dja001BareCastChecker(ast.NodeVisitor):
         return self._is_request_attribute_chain(obj)
 
     def _is_request_attribute_chain(self, node: ast.expr) -> bool:
-        """Check if node resolves to request.query_params, request.GET, request.POST, or request.data."""
+        """Check if node resolves to request.query_params/.GET/.POST/.data."""
         if isinstance(node, ast.Attribute):
             attr_name = node.attr
             if attr_name in ("query_params", "GET", "POST", "data"):

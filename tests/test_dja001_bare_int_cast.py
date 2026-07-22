@@ -1,6 +1,7 @@
 """Tests for DJA001: bare int()/float() cast on request param .get(...)"""
 
 import ast
+
 from flake8_django_aixcon.checks import DjangoAixconChecker
 
 
@@ -120,8 +121,7 @@ def test_dja001_decimal_on_query_params():
 from decimal import Decimal
 price = Decimal(request.query_params.get("price"))
 """
-    results = check_code(code)
-    # Note: Decimal check depends on import resolution; conservative check
-    dja001_results = [r for r in results if "DJA001" in r[2]]
-    # This may or may not trigger depending on implementation strictness
-    # For now, just ensure no error
+    # Note: Decimal check depends on import resolution; conservative check.
+    # This may or may not trigger depending on implementation strictness.
+    # For now, just ensure no error is raised.
+    check_code(code)

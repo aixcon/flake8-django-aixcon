@@ -1,6 +1,7 @@
 """Tests for DJA003: sensitive user action exposes user id in URL instead of using /me/"""
 
 import ast
+
 from flake8_django_aixcon.checks import DjangoAixconChecker
 
 
@@ -175,8 +176,7 @@ urlpatterns = [
     path("article/<pk>/password/", ArticleView.as_view()),
 ]
 """
-    results = check_code(code)
-    dja003_results = [r for r in results if "DJA003" in r[2]]
-    # Note: This implementation is conservative and may flag it
-    # The rule focuses on the pattern, not semantic analysis
-    # This is acceptable for a lint tool
+    # Note: This implementation is conservative and may flag it.
+    # The rule focuses on the pattern, not semantic analysis.
+    # This is acceptable for a lint tool.
+    check_code(code)
