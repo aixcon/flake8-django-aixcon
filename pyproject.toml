@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "flake8-django-aixcon"
-version = "0.1.1"
+version = "0.1.2"
 description = "Custom flake8 plugin enforcing Aixcon Django project conventions"
 readme = "README.md"
 requires-python = ">=3.10"
