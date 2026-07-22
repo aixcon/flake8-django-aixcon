@@ -9,6 +9,7 @@ from .dja006 import Dja006SerializerChecker
 from .dja007 import Dja007UrlChecker
 from .dja008 import Dja008AppRootChecker
 from .dja009 import Dja009TestLocationChecker
+from .dja010 import Dja010TagChecker
 
 __all__ = [
     "Dja001BareCastChecker",
@@ -20,4 +21,5 @@ __all__ = [
     "Dja007UrlChecker",
     "Dja008AppRootChecker",
     "Dja009TestLocationChecker",
+    "Dja010TagChecker",
 ]

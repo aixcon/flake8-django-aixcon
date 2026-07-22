@@ -266,6 +266,62 @@ def test_dja008_no_violation_non_convention_file_in_nested_dir(tmp_path):
     assert len(dja008_results) == 0
 
 
+def test_dja008_violation_tags_nested_under_app(tmp_path):
+    """Should flag tags.py nested under another directory when app root exists elsewhere."""
+    # Create: tmp_path/content/apps.py (the app root)
+    app_root = tmp_path / "content"
+    app_root.mkdir()
+    (app_root / "apps.py").write_text("")
+
+    # Create: tmp_path/content/schemas/tags.py (nested, violation)
+    nested_dir = app_root / "schemas"
+    nested_dir.mkdir()
+    tags_file = nested_dir / "tags.py"
+    tags_file.write_text("# dummy tags module")
+
+    code = "# dummy"
+    results = check_code_at_path(code, str(tags_file))
+    dja008_results = [r for r in results if "DJA008" in r[2]]
+    assert len(dja008_results) == 1
+    assert "DJA008" in dja008_results[0][2]
+
+
+def test_dja008_no_violation_tags_at_app_root(tmp_path):
+    """Should NOT flag tags.py directly in app root."""
+    # Create: tmp_path/content/apps.py
+    app_root = tmp_path / "content"
+    app_root.mkdir()
+    (app_root / "apps.py").write_text("")
+
+    # Create: tmp_path/content/tags.py (directly in app root)
+    tags_file = app_root / "tags.py"
+    tags_file.write_text("# tags module")
+
+    code = "# dummy"
+    results = check_code_at_path(code, str(tags_file))
+    dja008_results = [r for r in results if "DJA008" in r[2]]
+    assert len(dja008_results) == 0
+
+
+def test_dja008_no_violation_tags_package_at_app_root(tmp_path):
+    """Should NOT flag tags/custom.py when tags is a package directly under app root."""
+    # Create: tmp_path/content/apps.py
+    app_root = tmp_path / "content"
+    app_root.mkdir()
+    (app_root / "apps.py").write_text("")
+
+    # Create: tmp_path/content/tags/custom.py (tags package directly at app root)
+    tags_pkg = app_root / "tags"
+    tags_pkg.mkdir()
+    tags_file = tags_pkg / "custom.py"
+    tags_file.write_text("# tags package module")
+
+    code = "# dummy"
+    results = check_code_at_path(code, str(tags_file))
+    dja008_results = [r for r in results if "DJA008" in r[2]]
+    assert len(dja008_results) == 0
+
+
 def test_dja008_line_col_is_module_level(tmp_path):
     """DJA008 violation should report line 1, col 0 (module level)."""
     # Create: tmp_path/app/apps.py

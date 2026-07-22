@@ -25,8 +25,9 @@ uv add --dev flake8-django-aixcon
 | **DJA005** | APIView/ViewSet classes must be defined in `views.py` or a `views/` package at the app root                                                     |
 | **DJA006** | Custom serializer classes must be defined in `serializers.py` or a `serializers/` package at the app root                                       |
 | **DJA007** | URL pattern registrations must be defined in `urls.py` or a `urls/` package at the app root                                                     |
-| **DJA008** | Convention modules (views, serializers, urls, pagination) must be at Django app root (directory containing `apps.py`)                           |
+| **DJA008** | Convention modules (views, serializers, urls, pagination, tags) must be at Django app root (directory containing `apps.py`)                     |
 | **DJA009** | Custom test case classes (`TestCase`, `APITestCase`, etc.) must be defined in `tests.py` or a `tests/` package at the app root                  |
+| **DJA010** | Tag constants used in `@extend_schema(tags=...)` (matching `APP_<X>_TAG`) must be defined in `tags.py` or a `tags/` package at the app root    |
 
 ## Examples
 
@@ -79,6 +80,31 @@ path("user/<pk>/password/", PasswordChangeView.as_view())
 
 ```python
 path("user/me/password/", PasswordChangeView.as_view())
+```
+
+### DJA010
+
+**Bad:**
+
+```python
+# views.py
+APP_VIDEO_TAG = "영상통화"
+
+@extend_schema(tags=[APP_VIDEO_TAG])
+def get(self, request): ...
+```
+
+**Good:**
+
+```python
+# tags.py
+APP_VIDEO_TAG = "영상통화"
+
+# views.py
+from .tags import APP_VIDEO_TAG
+
+@extend_schema(tags=[APP_VIDEO_TAG])
+def get(self, request): ...
 ```
 
 ## Running the Plugin
