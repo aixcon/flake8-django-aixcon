@@ -26,6 +26,7 @@ uv add --dev flake8-django-aixcon
 | **DJA006** | Custom serializer classes must be defined in `serializers.py` or a `serializers/` package at the app root                                       |
 | **DJA007** | URL pattern registrations must be defined in `urls.py` or a `urls/` package at the app root                                                     |
 | **DJA008** | Convention modules (views, serializers, urls, pagination) must be at Django app root (directory containing `apps.py`)                           |
+| **DJA009** | Custom test case classes (`TestCase`, `APITestCase`, etc.) must be defined in `tests.py` or a `tests/` package at the app root                  |
 
 ## Examples
 
