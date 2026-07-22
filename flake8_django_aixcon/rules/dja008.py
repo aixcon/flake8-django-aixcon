@@ -5,11 +5,13 @@ import os
 
 
 class Dja008AppRootChecker(ast.NodeVisitor):
-    """Check DJA008: view/serializer/url/pagination modules must be at Django app root."""
+    """Check DJA008: view/serializer/url/pagination/tags modules must be at Django app root."""
 
     # Convention-based file/package names that must be at the app root
-    CONVENTION_FILES = {"views.py", "serializers.py", "urls.py", "pagination.py", "tests.py"}
-    CONVENTION_PACKAGES = {"views", "serializers", "urls", "pagination", "tests"}
+    CONVENTION_FILES = {
+        "views.py", "serializers.py", "urls.py", "pagination.py", "tags.py", "tests.py"
+    }
+    CONVENTION_PACKAGES = {"views", "serializers", "urls", "pagination", "tags", "tests"}
 
     def __init__(self, tree: ast.AST, filename: str = ""):
         """Initialize checker with AST tree."""
@@ -42,7 +44,7 @@ class Dja008AppRootChecker(ast.NodeVisitor):
         # If we found an ancestor with apps.py, this is a violation
         if found_apps_py_ancestor:
             msg = (
-                "DJA008 view/serializer/url/pagination modules must be defined "
+                "DJA008 view/serializer/url/pagination/tags modules must be defined "
                 "directly in the Django app root (the directory containing "
                 "apps.py), not in a nested subdirectory"
             )
