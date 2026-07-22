@@ -6,6 +6,9 @@ import ast
 class Dja011LiteralTagChecker(ast.NodeVisitor):
     """Check DJA011: extend_schema tags should reference constants, not string literals."""
 
+    # Decorator/call names whose tags= keyword should be checked
+    EXTEND_SCHEMA_NAMES = {"extend_schema", "extend_schema_view"}
+
     def __init__(self, tree: ast.AST, filename: str = ""):
         """Initialize checker with AST tree."""
         self.tree = tree
@@ -22,10 +25,10 @@ class Dja011LiteralTagChecker(ast.NodeVisitor):
         self.generic_visit(node)
 
     def _is_extend_schema_call(self, node: ast.Call) -> bool:
-        """Check if this is a call to extend_schema or similar decorator."""
-        if isinstance(node.func, ast.Name) and node.func.id == "extend_schema":
+        """Check if this is a call to extend_schema/extend_schema_view or similar decorator."""
+        if isinstance(node.func, ast.Name) and node.func.id in self.EXTEND_SCHEMA_NAMES:
             return True
-        if isinstance(node.func, ast.Attribute) and node.func.attr == "extend_schema":
+        if isinstance(node.func, ast.Attribute) and node.func.attr in self.EXTEND_SCHEMA_NAMES:
             return True
         return False
 

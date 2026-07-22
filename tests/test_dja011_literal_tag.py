@@ -199,6 +199,41 @@ def get(self, request):
     assert len(dja011_results) == 0, "Should not flag function call results"
 
 
+def test_dja011_extend_schema_view_direct_literal():
+    """Should flag string literal passed directly to extend_schema_view(tags=...)."""
+    code = """
+from drf_spectacular.utils import extend_schema_view
+
+@extend_schema_view(tags=["Health"])
+class MyViewSet:
+    pass
+"""
+    results = check_code(code)
+    dja011_results = [r for r in results if "DJA011" in r[2]]
+    assert len(dja011_results) == 1, (
+        f"Expected 1 DJA011 violation, got {len(dja011_results)}"
+    )
+
+
+def test_dja011_extend_schema_view_nested_extend_schema_literal():
+    """Should flag literal tags inside extend_schema() nested within extend_schema_view()."""
+    code = """
+from drf_spectacular.utils import extend_schema, extend_schema_view
+
+@extend_schema_view(
+    list=extend_schema(tags=["Foo"]),
+    create=extend_schema(tags=[APP_TAG]),
+)
+class MyViewSet:
+    pass
+"""
+    results = check_code(code)
+    dja011_results = [r for r in results if "DJA011" in r[2]]
+    assert len(dja011_results) == 1, (
+        f"Expected 1 DJA011 violation (only the literal in list=), got {len(dja011_results)}"
+    )
+
+
 def test_dja011_negative_starred_expression():
     """Should NOT flag starred expression unpacking."""
     code = """
