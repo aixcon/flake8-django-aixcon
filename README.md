@@ -28,6 +28,7 @@ uv add --dev flake8-django-aixcon
 | **DJA008** | Convention modules (views, serializers, urls, pagination, tags) must be at Django app root (directory containing `apps.py`)                     |
 | **DJA009** | Custom test case classes (`TestCase`, `APITestCase`, etc.) must be defined in `tests.py` or a `tests/` package at the app root                  |
 | **DJA010** | Tag constants used in `@extend_schema(tags=...)` (matching `APP_<X>_TAG`) must be defined in `tags.py` or a `tags/` package at the app root    |
+| **DJA011** | `@extend_schema(tags=...)` must reference an imported constant (e.g., from `tags.py`), not a hardcoded string literal                           |
 
 ## Examples
 
@@ -101,6 +102,24 @@ def get(self, request): ...
 APP_VIDEO_TAG = "영상통화"
 
 # views.py
+from .tags import APP_VIDEO_TAG
+
+@extend_schema(tags=[APP_VIDEO_TAG])
+def get(self, request): ...
+```
+
+### DJA011
+
+**Bad:**
+
+```python
+@extend_schema(tags=["영상통화"])
+def get(self, request): ...
+```
+
+**Good:**
+
+```python
 from .tags import APP_VIDEO_TAG
 
 @extend_schema(tags=[APP_VIDEO_TAG])
