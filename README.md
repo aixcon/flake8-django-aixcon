@@ -29,6 +29,7 @@ uv add --dev flake8-django-aixcon
 | **DJA009** | Custom test case classes (`TestCase`, `APITestCase`, etc.) must be defined in `tests.py` or a `tests/` package at the app root                  |
 | **DJA010** | Tag constants used in `@extend_schema(tags=...)` (matching `APP_<X>_TAG`) must be defined in `tags.py` or a `tags/` package at the app root    |
 | **DJA011** | `@extend_schema(tags=...)`/`@extend_schema_view(tags=...)` must reference an imported constant (e.g., from `tags.py`), not a hardcoded string literal |
+| **DJA012** | Tag references in `@extend_schema(tags=...)`/`@extend_schema_view(tags=...)` must be imported from a tags module (`tags.py` or `app.tags`), not from `views.py` or elsewhere |
 
 ## Examples
 
@@ -121,6 +122,28 @@ def get(self, request): ...
 
 ```python
 from .tags import APP_VIDEO_TAG
+
+@extend_schema(tags=[APP_VIDEO_TAG])
+def get(self, request): ...
+```
+
+### DJA012
+
+**Bad:**
+
+```python
+# views.py
+from broadcasting.views import APP_VIDEO_TAG
+
+@extend_schema(tags=[APP_VIDEO_TAG])
+def get(self, request): ...
+```
+
+**Good:**
+
+```python
+# views.py
+from broadcasting.tags import APP_VIDEO_TAG
 
 @extend_schema(tags=[APP_VIDEO_TAG])
 def get(self, request): ...
