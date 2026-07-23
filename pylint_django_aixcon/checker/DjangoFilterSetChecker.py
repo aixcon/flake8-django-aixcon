@@ -30,12 +30,16 @@ class DjangoFilterSetChecker(AixconChecker):
         method_names = self._get_method_names(node)
 
         for field_name, field_node in self._get_meta_fields(meta_node):
+            declared_filter = self._find_declared_filter(node, field_name)
+            if declared_filter is not None:
+                method = self._get_method_kwarg(declared_filter) or f"filter_{field_name}"
+                if method not in method_names:
+                    self.add_message(self.name, node=field_node)
+                continue
+
             if field_name in model_fields:
                 continue
             if f"filter_{field_name}" in method_names:
-                continue
-            method = self._get_declared_filter_method(node, field_name)
-            if method is not None and method in method_names:
                 continue
             self.add_message(self.name, node=field_node)
 
@@ -60,7 +64,8 @@ class DjangoFilterSetChecker(AixconChecker):
     def _get_method_names(self, node: nodes.ClassDef) -> set[str]:
         return {child.name for child in node.body if isinstance(child, nodes.FunctionDef)}
 
-    def _get_declared_filter_method(self, node: nodes.ClassDef, field_name: str) -> str | None:
+    def _find_declared_filter(self, node: nodes.ClassDef, field_name: str) -> nodes.Call | None:
+        """Return the ``Filter(...)`` call assigned to ``field_name`` at class level, if any."""
         for child in node.body:
             if not isinstance(child, nodes.Assign):
                 continue
@@ -69,15 +74,17 @@ class DjangoFilterSetChecker(AixconChecker):
                 for target in child.targets
             ):
                 continue
-            if not isinstance(child.value, nodes.Call):
-                return None
-            for keyword in child.value.keywords or []:
-                if (
-                    keyword.arg == "method"
-                    and isinstance(keyword.value, nodes.Const)
-                    and isinstance(keyword.value.value, str)
-                ):
-                    return keyword.value.value
+            return child.value if isinstance(child.value, nodes.Call) else None
+        return None
+
+    def _get_method_kwarg(self, call_node: nodes.Call) -> str | None:
+        for keyword in call_node.keywords or []:
+            if (
+                keyword.arg == "method"
+                and isinstance(keyword.value, nodes.Const)
+                and isinstance(keyword.value.value, str)
+            ):
+                return keyword.value.value
         return None
 
     def _get_model_class(self, meta_node: nodes.ClassDef) -> nodes.ClassDef | None:
