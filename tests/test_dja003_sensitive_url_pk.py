@@ -1,6 +1,6 @@
 """Tests for DJA003: sensitive user action exposes user id in URL instead of using /me/"""
 
-from .utils import check_code
+from .utils import lint_code, messages_for
 
 
 def test_dja003_path_user_pk_password():
@@ -12,11 +12,8 @@ urlpatterns = [
     path("user/<pk>/password/", PasswordChangeView.as_view()),
 ]
 """
-    results = check_code(code)
-    dja003_results = [r for r in results if "DJA003" in r[2]]
-    assert len(dja003_results) == 1, (
-        f"Expected 1 DJA003 violation, got {len(dja003_results)}"
-    )
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA003")) == 1
 
 
 def test_dja003_path_user_id_email():
@@ -28,9 +25,8 @@ urlpatterns = [
     path("user/<user_id>/email/", EmailChangeView.as_view()),
 ]
 """
-    results = check_code(code)
-    dja003_results = [r for r in results if "DJA003" in r[2]]
-    assert len(dja003_results) == 1
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA003")) == 1
 
 
 def test_dja003_path_id_profile():
@@ -42,9 +38,8 @@ urlpatterns = [
     path("user/<id>/profile/", ProfileUpdateView.as_view()),
 ]
 """
-    results = check_code(code)
-    dja003_results = [r for r in results if "DJA003" in r[2]]
-    assert len(dja003_results) == 1
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA003")) == 1
 
 
 def test_dja003_re_path_pk_password():
@@ -56,9 +51,8 @@ urlpatterns = [
     re_path(r"^user/(?P<pk>\\d+)/password/$", PasswordChangeView.as_view()),
 ]
 """
-    results = check_code(code)
-    dja003_results = [r for r in results if "DJA003" in r[2]]
-    assert len(dja003_results) == 1
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA003")) == 1
 
 
 def test_dja003_multiple_violations():
@@ -72,11 +66,8 @@ urlpatterns = [
     path("user/<pk>/profile/", ProfileUpdateView.as_view()),
 ]
 """
-    results = check_code(code)
-    dja003_results = [r for r in results if "DJA003" in r[2]]
-    assert len(dja003_results) == 3, (
-        f"Expected 3 DJA003 violations, got {len(dja003_results)}"
-    )
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA003")) == 3
 
 
 def test_dja003_case_insensitive_keywords():
@@ -90,11 +81,8 @@ urlpatterns = [
     path("user/<pk>/PROFILE/", ProfileUpdateView.as_view()),
 ]
 """
-    results = check_code(code)
-    dja003_results = [r for r in results if "DJA003" in r[2]]
-    assert len(dja003_results) == 3, (
-        f"Expected 3 DJA003 violations (case-insensitive), got {len(dja003_results)}"
-    )
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA003")) == 3
 
 
 def test_dja003_negative_me_endpoint():
@@ -108,9 +96,8 @@ urlpatterns = [
     path("user/me/profile/", ProfileUpdateView.as_view()),
 ]
 """
-    results = check_code(code)
-    dja003_results = [r for r in results if "DJA003" in r[2]]
-    assert len(dja003_results) == 0, "Should not flag /me/ endpoints"
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA003")) == 0
 
 
 def test_dja003_negative_pk_without_sensitive_keyword():
@@ -123,9 +110,8 @@ urlpatterns = [
     path("user/<pk>/settings/", UserSettingsView.as_view()),
 ]
 """
-    results = check_code(code)
-    dja003_results = [r for r in results if "DJA003" in r[2]]
-    assert len(dja003_results) == 0, "Should not flag non-sensitive endpoints"
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA003")) == 0
 
 
 def test_dja003_negative_sensitive_without_pk():
@@ -138,9 +124,8 @@ urlpatterns = [
     path("user/email/", EmailChangeView.as_view()),
 ]
 """
-    results = check_code(code)
-    dja003_results = [r for r in results if "DJA003" in r[2]]
-    assert len(dja003_results) == 0, "Should not flag when no pk converter present"
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA003")) == 0
 
 
 def test_dja003_negative_other_converters():
@@ -153,9 +138,8 @@ urlpatterns = [
     path("user/<str:username>/email/", EmailChangeView.as_view()),
 ]
 """
-    results = check_code(code)
-    dja003_results = [r for r in results if "DJA003" in r[2]]
-    assert len(dja003_results) == 0, "Should not flag non-pk converters"
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA003")) == 0
 
 
 def test_dja003_negative_non_user_paths():
@@ -170,4 +154,4 @@ urlpatterns = [
     # Note: This implementation is conservative and may flag it.
     # The rule focuses on the pattern, not semantic analysis.
     # This is acceptable for a lint tool.
-    check_code(code)
+    lint_code(code)

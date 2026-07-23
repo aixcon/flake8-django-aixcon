@@ -1,6 +1,6 @@
 """Tests for DJA002: FilterSet passed to parameters= instead of filterset_to_parameters()."""
 
-from .utils import check_code
+from .utils import lint_code, messages_for
 
 
 def test_dja002_filterset_in_parameters_list():
@@ -14,11 +14,8 @@ from drf_spectacular.utils import extend_schema
 def get(self, request):
     pass
 """
-    results = check_code(code)
-    dja002_results = [r for r in results if "DJA002" in r[2]]
-    assert len(dja002_results) == 1, (
-        f"Expected 1 DJA002 violation, got {len(dja002_results)}"
-    )
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA002")) == 1
 
 
 def test_dja002_multiple_filtersets_in_list():
@@ -35,11 +32,8 @@ from drf_spectacular.utils import extend_schema
 def get(self, request):
     pass
 """
-    results = check_code(code)
-    dja002_results = [r for r in results if "DJA002" in r[2]]
-    assert len(dja002_results) == 2, (
-        f"Expected 2 DJA002 violations, got {len(dja002_results)}"
-    )
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA002")) == 2
 
 
 def test_dja002_filter_class_directly_as_parameters():
@@ -51,11 +45,8 @@ from drf_spectacular.utils import extend_schema
 def get(self, request):
     pass
 """
-    results = check_code(code)
-    dja002_results = [r for r in results if "DJA002" in r[2]]
-    assert len(dja002_results) == 1, (
-        f"Expected 1 DJA002 violation, got {len(dja002_results)}"
-    )
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA002")) == 1
 
 
 def test_dja002_negative_filterset_to_parameters():
@@ -70,9 +61,8 @@ from my_app.utils import filterset_to_parameters
 def get(self, request):
     pass
 """
-    results = check_code(code)
-    dja002_results = [r for r in results if "DJA002" in r[2]]
-    assert len(dja002_results) == 0, "Should not flag filterset_to_parameters() call"
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA002")) == 0
 
 
 def test_dja002_negative_with_openapiparameter():
@@ -89,9 +79,8 @@ from drf_spectacular.utils import extend_schema, OpenApiParameter
 def get(self, request):
     pass
 """
-    results = check_code(code)
-    dja002_results = [r for r in results if "DJA002" in r[2]]
-    assert len(dja002_results) == 0, "Should not flag OpenApiParameter objects"
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA002")) == 0
 
 
 def test_dja002_negative_serializer_in_parameters():
@@ -108,10 +97,9 @@ class QuerySerializer:
 def get(self, request):
     pass
 """
-    results = check_code(code)
-    dja002_results = [r for r in results if "DJA002" in r[2]]
+    results = lint_code(code)
     # Serializer pattern is less obvious, so conservative to not flag non-Filter/FilterSet
-    assert len(dja002_results) == 0, "Should not flag non-FilterSet classes"
+    assert len(messages_for(results, "DJA002")) == 0
 
 
 def test_dja002_mixed_correct_and_incorrect():
@@ -129,11 +117,8 @@ from my_app.utils import filterset_to_parameters
 def get(self, request):
     pass
 """
-    results = check_code(code)
-    dja002_results = [r for r in results if "DJA002" in r[2]]
-    assert len(dja002_results) == 1, (
-        f"Expected 1 DJA002 violation (BadFilterSet), got {len(dja002_results)}"
-    )
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA002")) == 1
 
 
 def test_dja002_negative_no_extend_schema():
@@ -142,6 +127,5 @@ def test_dja002_negative_no_extend_schema():
 class MyView:
     filterset_class = MyFilterSet
 """
-    results = check_code(code)
-    dja002_results = [r for r in results if "DJA002" in r[2]]
-    assert len(dja002_results) == 0, "Should not flag FilterSet outside @extend_schema"
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA002")) == 0

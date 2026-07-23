@@ -1,17 +1,51 @@
-import ast
+"""Test helpers: drive ``DjangoAixconChecker`` over a code string.
 
-from flake8_django_aixcon import DjangoAixconChecker
+The suite keeps speaking the team's ``DJA0NN`` vocabulary via :data:`SYMBOL`, even
+though pylint identifies each rule by a message *symbol* (and a numeric id in block 99).
+"""
+
+from __future__ import annotations
+
+import astroid
+from pylint.testutils import UnittestLinter
+from pylint.utils import ASTWalker
+
+from pylint_django_aixcon.checker import DjangoAixconChecker
+
+# DJA code -> pylint message symbol.
+SYMBOL = {
+    "DJA001": "django-bare-request-param-cast",
+    "DJA002": "django-filterset-in-parameters",
+    "DJA003": "django-sensitive-user-id-in-url",
+    "DJA004": "django-pagination-outside-pagination-module",
+    "DJA005": "django-view-outside-views-module",
+    "DJA006": "django-serializer-outside-serializers-module",
+    "DJA007": "django-url-outside-urls-module",
+    "DJA008": "django-convention-module-not-at-app-root",
+    "DJA009": "django-test-outside-tests-module",
+    "DJA010": "django-tag-constant-outside-tags-module",
+    "DJA011": "django-schema-tag-string-literal",
+    "DJA012": "django-schema-tag-not-from-tags-module",
+    "DJA013": "django-viewset-action-extend-schema",
+}
 
 
-def check_code(code_str, filename="test.py"):
-    """Parse code and run the checker with custom filename."""
-    tree = ast.parse(code_str)
-    checker = DjangoAixconChecker(tree=tree, filename=filename)
-    return list(checker.run())
+def lint_code(code: str, filename: str = "test.py"):
+    """Run the checker over ``code`` parsed as if it were saved at ``filename``.
+
+    Returns the captured pylint ``MessageTest`` objects. Each has ``.msg_id`` (the
+    message *symbol*), ``.line``, ``.col_offset`` and ``.node``.
+    """
+    linter = UnittestLinter()
+    checker = DjangoAixconChecker(linter)
+    walker = ASTWalker(linter)
+    walker.add_checker(checker)
+    module = astroid.parse(code, path=filename)
+    walker.walk(module)
+    return list(linter.release_messages())
 
 
-def check_code_at_path(code_str, filepath):
-    """Parse code and run the checker with real filepath."""
-    tree = ast.parse(code_str)
-    checker = DjangoAixconChecker(tree=tree, filename=filepath)
-    return list(checker.run())
+def messages_for(messages, dja_code: str):
+    """Filter captured messages down to one DJA rule, e.g. ``messages_for(res, "DJA004")``."""
+    symbol = SYMBOL[dja_code]
+    return [m for m in messages if m.msg_id == symbol]

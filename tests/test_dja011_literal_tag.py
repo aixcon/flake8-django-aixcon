@@ -1,6 +1,6 @@
 """Tests for DJA011: extend_schema tags should reference constants, not string literals."""
 
-from .utils import check_code
+from .utils import lint_code, messages_for
 
 
 def test_dja011_single_string_literal_in_tags_list():
@@ -12,11 +12,8 @@ from drf_spectacular.utils import extend_schema
 def get(self, request):
     pass
 """
-    results = check_code(code)
-    dja011_results = [r for r in results if "DJA011" in r[2]]
-    assert len(dja011_results) == 1, (
-        f"Expected 1 DJA011 violation, got {len(dja011_results)}"
-    )
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA011")) == 1
 
 
 def test_dja011_korean_string_literal():
@@ -28,11 +25,8 @@ from drf_spectacular.utils import extend_schema
 def get(self, request):
     pass
 """
-    results = check_code(code)
-    dja011_results = [r for r in results if "DJA011" in r[2]]
-    assert len(dja011_results) == 1, (
-        f"Expected 1 DJA011 violation, got {len(dja011_results)}"
-    )
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA011")) == 1
 
 
 def test_dja011_class_level_decorator_with_literal():
@@ -44,11 +38,8 @@ from drf_spectacular.utils import extend_schema
 class SurveyViewSet:
     pass
 """
-    results = check_code(code)
-    dja011_results = [r for r in results if "DJA011" in r[2]]
-    assert len(dja011_results) == 1, (
-        f"Expected 1 DJA011 violation, got {len(dja011_results)}"
-    )
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA011")) == 1
 
 
 def test_dja011_multiple_string_literals_in_tags():
@@ -60,11 +51,8 @@ from drf_spectacular.utils import extend_schema
 def get(self, request):
     pass
 """
-    results = check_code(code)
-    dja011_results = [r for r in results if "DJA011" in r[2]]
-    assert len(dja011_results) == 2, (
-        f"Expected 2 DJA011 violations, got {len(dja011_results)}"
-    )
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA011")) == 2
 
 
 def test_dja011_mixed_reference_and_literal():
@@ -78,11 +66,8 @@ APP_TAG = "app"
 def get(self, request):
     pass
 """
-    results = check_code(code)
-    dja011_results = [r for r in results if "DJA011" in r[2]]
-    assert len(dja011_results) == 1, (
-        f"Expected 1 DJA011 violation (only literal), got {len(dja011_results)}"
-    )
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA011")) == 1
 
 
 def test_dja011_bare_string_literal_not_in_list():
@@ -94,11 +79,8 @@ from drf_spectacular.utils import extend_schema
 def get(self, request):
     pass
 """
-    results = check_code(code)
-    dja011_results = [r for r in results if "DJA011" in r[2]]
-    assert len(dja011_results) == 1, (
-        f"Expected 1 DJA011 violation, got {len(dja011_results)}"
-    )
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA011")) == 1
 
 
 def test_dja011_negative_constant_reference():
@@ -112,9 +94,8 @@ APP_TAG = "app"
 def get(self, request):
     pass
 """
-    results = check_code(code)
-    dja011_results = [r for r in results if "DJA011" in r[2]]
-    assert len(dja011_results) == 0, "Should not flag constant reference"
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA011")) == 0
 
 
 def test_dja011_negative_multiple_constant_references():
@@ -129,9 +110,8 @@ ADMIN_PAGE = "admin"
 def get(self, request):
     pass
 """
-    results = check_code(code)
-    dja011_results = [r for r in results if "DJA011" in r[2]]
-    assert len(dja011_results) == 0, "Should not flag constant references"
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA011")) == 0
 
 
 def test_dja011_negative_attribute_access():
@@ -144,9 +124,8 @@ from . import tags as core_tags
 def get(self, request):
     pass
 """
-    results = check_code(code)
-    dja011_results = [r for r in results if "DJA011" in r[2]]
-    assert len(dja011_results) == 0, "Should not flag attribute access"
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA011")) == 0
 
 
 def test_dja011_negative_different_keyword():
@@ -158,9 +137,8 @@ from drf_spectacular.utils import extend_schema
 def get(self, request):
     pass
 """
-    results = check_code(code)
-    dja011_results = [r for r in results if "DJA011" in r[2]]
-    assert len(dja011_results) == 0, "Should not flag non-tags keywords"
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA011")) == 0
 
 
 def test_dja011_negative_plain_string_outside_extend_schema():
@@ -168,9 +146,8 @@ def test_dja011_negative_plain_string_outside_extend_schema():
     code = """
 x = "Health"
 """
-    results = check_code(code)
-    dja011_results = [r for r in results if "DJA011" in r[2]]
-    assert len(dja011_results) == 0, "Should not flag string outside @extend_schema"
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA011")) == 0
 
 
 def test_dja011_negative_call_to_function():
@@ -185,9 +162,8 @@ def get_tags():
 def get(self, request):
     pass
 """
-    results = check_code(code)
-    dja011_results = [r for r in results if "DJA011" in r[2]]
-    assert len(dja011_results) == 0, "Should not flag function call results"
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA011")) == 0
 
 
 def test_dja011_extend_schema_view_direct_literal():
@@ -199,11 +175,8 @@ from drf_spectacular.utils import extend_schema_view
 class MyViewSet:
     pass
 """
-    results = check_code(code)
-    dja011_results = [r for r in results if "DJA011" in r[2]]
-    assert len(dja011_results) == 1, (
-        f"Expected 1 DJA011 violation, got {len(dja011_results)}"
-    )
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA011")) == 1
 
 
 def test_dja011_extend_schema_view_nested_extend_schema_literal():
@@ -218,11 +191,8 @@ from drf_spectacular.utils import extend_schema, extend_schema_view
 class MyViewSet:
     pass
 """
-    results = check_code(code)
-    dja011_results = [r for r in results if "DJA011" in r[2]]
-    assert len(dja011_results) == 1, (
-        f"Expected 1 DJA011 violation (only the literal in list=), got {len(dja011_results)}"
-    )
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA011")) == 1
 
 
 def test_dja011_negative_starred_expression():
@@ -237,6 +207,5 @@ def get_tags():
 def get(self, request):
     pass
 """
-    results = check_code(code)
-    dja011_results = [r for r in results if "DJA011" in r[2]]
-    assert len(dja011_results) == 0, "Should not flag starred expressions"
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA011")) == 0

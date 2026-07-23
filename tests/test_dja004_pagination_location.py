@@ -1,7 +1,7 @@
 """Tests for DJA004: pagination class location check."""
 
 
-from .utils import check_code
+from .utils import lint_code, messages_for
 
 
 def test_dja004_pagination_in_wrong_file():
@@ -12,12 +12,8 @@ from rest_framework.pagination import PageNumberPagination
 class MyPagination(PageNumberPagination):
     page_size = 10
 """
-    results = check_code(code, filename="views.py")
-    dja004_results = [r for r in results if "DJA004" in r[2]]
-    assert len(dja004_results) == 1
-    line, col, msg, _ = dja004_results[0]
-    assert "DJA004" in msg
-    assert "pagination.py" in msg
+    results = lint_code(code, filename="views.py")
+    assert len(messages_for(results, "DJA004")) == 1
 
 
 def test_dja004_limit_offset_pagination_in_wrong_file():
@@ -28,10 +24,8 @@ from rest_framework.pagination import LimitOffsetPagination
 class MyPagination(LimitOffsetPagination):
     default_limit = 20
 """
-    results = check_code(code, filename="serializers.py")
-    dja004_results = [r for r in results if "DJA004" in r[2]]
-    assert len(dja004_results) == 1
-    assert "DJA004" in dja004_results[0][2]
+    results = lint_code(code, filename="serializers.py")
+    assert len(messages_for(results, "DJA004")) == 1
 
 
 def test_dja004_cursor_pagination_in_wrong_file():
@@ -43,9 +37,8 @@ class CustomCursorPagination(CursorPagination):
     page_size = 50
     ordering = "-created_at"
 """
-    results = check_code(code, filename="models.py")
-    dja004_results = [r for r in results if "DJA004" in r[2]]
-    assert len(dja004_results) == 1
+    results = lint_code(code, filename="models.py")
+    assert len(messages_for(results, "DJA004")) == 1
 
 
 def test_dja004_base_pagination_in_wrong_file():
@@ -57,9 +50,8 @@ class MyCustomPagination(BasePagination):
     def paginate_queryset(self, queryset, request, view=None):
         return list(queryset)
 """
-    results = check_code(code, filename="utils.py")
-    dja004_results = [r for r in results if "DJA004" in r[2]]
-    assert len(dja004_results) == 1
+    results = lint_code(code, filename="utils.py")
+    assert len(messages_for(results, "DJA004")) == 1
 
 
 def test_dja004_pagination_via_attribute_access():
@@ -70,9 +62,8 @@ from rest_framework import pagination
 class MyPagination(pagination.PageNumberPagination):
     page_size = 10
 """
-    results = check_code(code, filename="views.py")
-    dja004_results = [r for r in results if "DJA004" in r[2]]
-    assert len(dja004_results) == 1
+    results = lint_code(code, filename="views.py")
+    assert len(messages_for(results, "DJA004")) == 1
 
 
 def test_dja004_pagination_with_full_path_attribute():
@@ -83,9 +74,8 @@ import rest_framework.pagination
 class MyPagination(rest_framework.pagination.LimitOffsetPagination):
     default_limit = 20
 """
-    results = check_code(code, filename="serializers.py")
-    dja004_results = [r for r in results if "DJA004" in r[2]]
-    assert len(dja004_results) == 1
+    results = lint_code(code, filename="serializers.py")
+    assert len(messages_for(results, "DJA004")) == 1
 
 
 def test_dja004_negative_pagination_in_pagination_py():
@@ -96,9 +86,8 @@ from rest_framework.pagination import PageNumberPagination
 class MyPagination(PageNumberPagination):
     page_size = 10
 """
-    results = check_code(code, filename="pagination.py")
-    dja004_results = [r for r in results if "DJA004" in r[2]]
-    assert len(dja004_results) == 0
+    results = lint_code(code, filename="pagination.py")
+    assert len(messages_for(results, "DJA004")) == 0
 
 
 def test_dja004_negative_non_pagination_class():
@@ -111,9 +100,8 @@ class MyView:
 class MyModel:
     name = "test"
 """
-    results = check_code(code, filename="views.py")
-    dja004_results = [r for r in results if "DJA004" in r[2]]
-    assert len(dja004_results) == 0
+    results = lint_code(code, filename="views.py")
+    assert len(messages_for(results, "DJA004")) == 0
 
 
 def test_dja004_negative_custom_base_class():
@@ -126,9 +114,8 @@ class MyClass(MyCustomBase):
     def method(self):
         pass
 """
-    results = check_code(code, filename="views.py")
-    dja004_results = [r for r in results if "DJA004" in r[2]]
-    assert len(dja004_results) == 0
+    results = lint_code(code, filename="views.py")
+    assert len(messages_for(results, "DJA004")) == 0
 
 
 def test_dja004_multiple_pagination_classes_in_wrong_file():
@@ -142,9 +129,8 @@ class Pagination1(PageNumberPagination):
 class Pagination2(LimitOffsetPagination):
     default_limit = 20
 """
-    results = check_code(code, filename="views.py")
-    dja004_results = [r for r in results if "DJA004" in r[2]]
-    assert len(dja004_results) == 2
+    results = lint_code(code, filename="views.py")
+    assert len(messages_for(results, "DJA004")) == 2
 
 
 def test_dja004_negative_pagination_package_custom_file():
@@ -155,9 +141,8 @@ from rest_framework.pagination import PageNumberPagination
 class MyPagination(PageNumberPagination):
     page_size = 10
 """
-    results = check_code(code, filename="myapp/pagination/custom.py")
-    dja004_results = [r for r in results if "DJA004" in r[2]]
-    assert len(dja004_results) == 0
+    results = lint_code(code, filename="myapp/pagination/custom.py")
+    assert len(messages_for(results, "DJA004")) == 0
 
 
 def test_dja004_negative_pagination_package_init():
@@ -168,9 +153,8 @@ from rest_framework.pagination import LimitOffsetPagination
 class MyPagination(LimitOffsetPagination):
     default_limit = 20
 """
-    results = check_code(code, filename="myapp/pagination/__init__.py")
-    dja004_results = [r for r in results if "DJA004" in r[2]]
-    assert len(dja004_results) == 0
+    results = lint_code(code, filename="myapp/pagination/__init__.py")
+    assert len(messages_for(results, "DJA004")) == 0
 
 
 def test_dja004_negative_nested_pagination_package():
@@ -181,9 +165,8 @@ from rest_framework.pagination import CursorPagination
 class MyPagination(CursorPagination):
     page_size = 50
 """
-    results = check_code(code, filename="apps/myapp/pagination/base.py")
-    dja004_results = [r for r in results if "DJA004" in r[2]]
-    assert len(dja004_results) == 0
+    results = lint_code(code, filename="apps/myapp/pagination/base.py")
+    assert len(messages_for(results, "DJA004")) == 0
 
 
 def test_dja004_pagination_bare_filename():
@@ -194,9 +177,8 @@ from rest_framework.pagination import PageNumberPagination
 class MyPagination(PageNumberPagination):
     page_size = 10
 """
-    results = check_code(code, filename="pagination.py")
-    dja004_results = [r for r in results if "DJA004" in r[2]]
-    assert len(dja004_results) == 0
+    results = lint_code(code, filename="pagination.py")
+    assert len(messages_for(results, "DJA004")) == 0
 
 
 def test_dja004_paginations_plural_wrong_location():
@@ -207,10 +189,8 @@ from rest_framework.pagination import PageNumberPagination
 class MyPagination(PageNumberPagination):
     page_size = 10
 """
-    results = check_code(code, filename="myapp/paginations/custom.py")
-    dja004_results = [r for r in results if "DJA004" in r[2]]
-    assert len(dja004_results) == 1
-    assert "DJA004" in dja004_results[0][2]
+    results = lint_code(code, filename="myapp/paginations/custom.py")
+    assert len(messages_for(results, "DJA004")) == 1
 
 
 def test_dja004_pagination_in_views_still_flagged():
@@ -221,7 +201,5 @@ from rest_framework.pagination import PageNumberPagination
 class MyPagination(PageNumberPagination):
     page_size = 10
 """
-    results = check_code(code, filename="views.py")
-    dja004_results = [r for r in results if "DJA004" in r[2]]
-    assert len(dja004_results) == 1
-    assert "DJA004" in dja004_results[0][2]
+    results = lint_code(code, filename="views.py")
+    assert len(messages_for(results, "DJA004")) == 1

@@ -1,6 +1,6 @@
 """Tests for DJA009: test class location check."""
 
-from .utils import check_code
+from .utils import lint_code, messages_for
 
 
 def test_dja009_test_case_in_wrong_file():
@@ -12,12 +12,8 @@ class MyTests(TestCase):
     def test_thing(self):
         pass
 """
-    results = check_code(code, filename="views.py")
-    dja009_results = [r for r in results if "DJA009" in r[2]]
-    assert len(dja009_results) == 1
-    line, col, msg, _ = dja009_results[0]
-    assert "DJA009" in msg
-    assert "tests.py" in msg
+    results = lint_code(code, filename="views.py")
+    assert len(messages_for(results, "DJA009")) == 1
 
 
 def test_dja009_api_test_case_in_wrong_file():
@@ -29,9 +25,8 @@ class MyTests(APITestCase):
     def test_thing(self):
         pass
 """
-    results = check_code(code, filename="views.py")
-    dja009_results = [r for r in results if "DJA009" in r[2]]
-    assert len(dja009_results) == 1
+    results = lint_code(code, filename="views.py")
+    assert len(messages_for(results, "DJA009")) == 1
 
 
 def test_dja009_test_case_via_attribute_access():
@@ -43,9 +38,8 @@ class MyTests(test.TestCase):
     def test_thing(self):
         pass
 """
-    results = check_code(code, filename="views.py")
-    dja009_results = [r for r in results if "DJA009" in r[2]]
-    assert len(dja009_results) == 1
+    results = lint_code(code, filename="views.py")
+    assert len(messages_for(results, "DJA009")) == 1
 
 
 def test_dja009_test_case_with_full_path_attribute():
@@ -57,9 +51,8 @@ class MyTests(rest_framework.test.APITestCase):
     def test_thing(self):
         pass
 """
-    results = check_code(code, filename="utils.py")
-    dja009_results = [r for r in results if "DJA009" in r[2]]
-    assert len(dja009_results) == 1
+    results = lint_code(code, filename="utils.py")
+    assert len(messages_for(results, "DJA009")) == 1
 
 
 def test_dja009_multiple_test_cases_in_wrong_file():
@@ -75,9 +68,8 @@ class OtherTests(SimpleTestCase):
     def test_other(self):
         pass
 """
-    results = check_code(code, filename="views.py")
-    dja009_results = [r for r in results if "DJA009" in r[2]]
-    assert len(dja009_results) == 2
+    results = lint_code(code, filename="views.py")
+    assert len(messages_for(results, "DJA009")) == 2
 
 
 def test_dja009_negative_test_case_in_tests_py():
@@ -89,9 +81,8 @@ class MyTests(TestCase):
     def test_thing(self):
         pass
 """
-    results = check_code(code, filename="tests.py")
-    dja009_results = [r for r in results if "DJA009" in r[2]]
-    assert len(dja009_results) == 0
+    results = lint_code(code, filename="tests.py")
+    assert len(messages_for(results, "DJA009")) == 0
 
 
 def test_dja009_negative_test_case_package_custom_file():
@@ -103,9 +94,8 @@ class MyTests(TestCase):
     def test_thing(self):
         pass
 """
-    results = check_code(code, filename="myapp/tests/custom.py")
-    dja009_results = [r for r in results if "DJA009" in r[2]]
-    assert len(dja009_results) == 0
+    results = lint_code(code, filename="myapp/tests/custom.py")
+    assert len(messages_for(results, "DJA009")) == 0
 
 
 def test_dja009_negative_test_case_package_init():
@@ -117,9 +107,8 @@ class MyTests(APITestCase):
     def test_thing(self):
         pass
 """
-    results = check_code(code, filename="myapp/tests/__init__.py")
-    dja009_results = [r for r in results if "DJA009" in r[2]]
-    assert len(dja009_results) == 0
+    results = lint_code(code, filename="myapp/tests/__init__.py")
+    assert len(messages_for(results, "DJA009")) == 0
 
 
 def test_dja009_negative_non_test_class():
@@ -132,9 +121,8 @@ class MyView:
 class MyModel:
     name = "test"
 """
-    results = check_code(code, filename="views.py")
-    dja009_results = [r for r in results if "DJA009" in r[2]]
-    assert len(dja009_results) == 0
+    results = lint_code(code, filename="views.py")
+    assert len(messages_for(results, "DJA009")) == 0
 
 
 def test_dja009_negative_custom_base_class():
@@ -147,9 +135,8 @@ class MyClass(MyCustomBase):
     def method(self):
         pass
 """
-    results = check_code(code, filename="views.py")
-    dja009_results = [r for r in results if "DJA009" in r[2]]
-    assert len(dja009_results) == 0
+    results = lint_code(code, filename="views.py")
+    assert len(messages_for(results, "DJA009")) == 0
 
 
 def test_dja009_tests_plural_wrong_location():
@@ -161,10 +148,8 @@ class MyTests(TestCase):
     def test_thing(self):
         pass
 """
-    results = check_code(code, filename="myapp/mytests.py")
-    dja009_results = [r for r in results if "DJA009" in r[2]]
-    assert len(dja009_results) == 1
-    assert "DJA009" in dja009_results[0][2]
+    results = lint_code(code, filename="myapp/mytests.py")
+    assert len(messages_for(results, "DJA009")) == 1
 
 
 def test_dja009_testz_directory_wrong_location():
@@ -176,7 +161,5 @@ class MyTests(APITestCase):
     def test_thing(self):
         pass
 """
-    results = check_code(code, filename="myapp/testz/custom.py")
-    dja009_results = [r for r in results if "DJA009" in r[2]]
-    assert len(dja009_results) == 1
-    assert "DJA009" in dja009_results[0][2]
+    results = lint_code(code, filename="myapp/testz/custom.py")
+    assert len(messages_for(results, "DJA009")) == 1
