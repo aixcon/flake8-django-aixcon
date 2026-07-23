@@ -39,7 +39,13 @@ class DjangoFilterSetChecker(AixconChecker):
                     self.add_message(self.name, node=field_node)
                 continue
 
-            if field_name in model_fields:
+            target_field = field_name
+            if declared_filter is not None:
+                field_name_kwarg = self._get_field_name_kwarg(declared_filter)
+                if field_name_kwarg is not None:
+                    target_field = field_name_kwarg
+
+            if self._resolves_to_model_field(target_field, model_fields):
                 continue
             if f"filter_{field_name}" in method_names:
                 continue
@@ -88,6 +94,28 @@ class DjangoFilterSetChecker(AixconChecker):
             ):
                 return keyword.value.value
         return None
+
+    def _get_field_name_kwarg(self, call_node: nodes.Call) -> str | None:
+        for keyword in call_node.keywords or []:
+            if (
+                keyword.arg == "field_name"
+                and isinstance(keyword.value, nodes.Const)
+                and isinstance(keyword.value.value, str)
+            ):
+                return keyword.value.value
+        return None
+
+    def _resolves_to_model_field(self, field_name: str, model_fields: set[str]) -> bool:
+        """Match ``field_name`` against the model's declared fields, accounting for
+        a ``related__lookup`` relation traversal (only the leading segment needs to
+        be a real field) and a foreign key's ``<field>_id`` attname (Django exposes
+        this accessor even though the model only declares ``<field>``)."""
+        head = field_name.split("__", 1)[0]
+        if head in model_fields:
+            return True
+        if head.endswith("_id") and head[: -len("_id")] in model_fields:
+            return True
+        return False
 
     def _get_model_class(self, meta_node: nodes.ClassDef) -> nodes.ClassDef | None:
         for child in meta_node.body:
