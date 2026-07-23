@@ -20,6 +20,7 @@ from .DjangoTestOutsideTestsModuleChecker import DjangoTestOutsideTestsModuleChe
 from .DjangoUrlOutsideUrlsModuleChecker import DjangoUrlOutsideUrlsModuleChecker
 from .DjangoViewOutsideViewsModuleChecker import DjangoViewOutsideViewsModuleChecker
 from .DjangoViewsetActionExtendSchemaChecker import DjangoViewsetActionExtendSchemaChecker
+from .view import DjangoViewChecker
 
 CHECKERS = [
     BareRequestParameterCastingChecker,
@@ -36,4 +37,5 @@ CHECKERS = [
     DjangoSchemaTagNotFromTagsModuleChecker,
     DjangoViewsetActionExtendSchemaChecker,
     DjangoFilterSetChecker,
+    DjangoViewChecker,
 ]

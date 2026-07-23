@@ -68,7 +68,7 @@ inside each message text.
 | **DJA005** | `C9905`   | `django-view-outside-views-module`              | APIView/ViewSet classes must be defined in `views.py` or a `views/` package                                                   |
 | **DJA006** | `C9906`   | `django-serializer-outside-serializers-module`  | Serializer classes must be defined in `serializers.py` or a `serializers/` package                                            |
 | **DJA007** | `C9907`   | `django-url-outside-urls-module`                | URL pattern registrations must be defined in `urls.py` or a `urls/` package                                                   |
-| **DJA008** | `C9908`   | `django-convention-module-not-at-app-root`      | Convention modules (views, serializers, urls, pagination, tags, tests) must sit at the Django app root (dir with `apps.py`)   |
+| **DJA008** | `C9908`   | `django-convention-module-not-at-app-root`      | Convention modules (views, serializers, urls, pagination, tags, tests) must sit at the Django app root (dir with `apps.py`) and must not exist as both a `<name>.py` file and a `<name>/` package |
 | **DJA009** | `C9909`   | `django-test-outside-tests-module`              | Test-case classes must be defined in `tests.py` or a `tests/` package                                                         |
 | **DJA010** | `C9910`   | `django-tag-constant-outside-tags-module`       | Tag constants matching `APP_<X>_TAG` must be defined in `tags.py` or a `tags/` package                                        |
 | **DJA011** | `C9911`   | `django-schema-tag-string-literal`              | `@extend_schema(tags=...)` must reference an imported constant, not a hardcoded string literal                                |

@@ -26,6 +26,7 @@ from pylint_django_aixcon.checker import (
     DjangoTagConstantOutsideTagsModuleChecker,
     DjangoTestOutsideTestsModuleChecker,
     DjangoUrlOutsideUrlsModuleChecker,
+    DjangoViewChecker,
     DjangoViewOutsideViewsModuleChecker,
     DjangoViewsetActionExtendSchemaChecker,
 )
@@ -49,3 +50,4 @@ def register(linter: PyLinter) -> None:
     linter.register_checker(DjangoSchemaTagNotFromTagsModuleChecker(linter))
     linter.register_checker(DjangoViewsetActionExtendSchemaChecker(linter))
     linter.register_checker(DjangoFilterSetChecker(linter))
+    linter.register_checker(DjangoViewChecker(linter))

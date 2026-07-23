@@ -244,6 +244,75 @@ def test_dja008_no_violation_tags_package_at_app_root(tmp_path):
     assert len(messages_for(results, "DJA008")) == 0
 
 
+def test_dja008_violation_views_file_and_package_both_exist(tmp_path):
+    """Should flag views.py when a views/ package also exists for the same app."""
+    app_root = tmp_path / "broadcasting"
+    app_root.mkdir()
+    (app_root / "apps.py").write_text("")
+
+    views_file = app_root / "views.py"
+    views_file.write_text("# stray flat views module")
+
+    views_pkg = app_root / "views"
+    views_pkg.mkdir()
+    (views_pkg / "__init__.py").write_text("")
+
+    results = lint_code("# dummy", filename=str(views_file))
+    assert len(messages_for(results, "DJA008")) == 1
+
+
+def test_dja008_no_violation_views_package_file_not_flagged_when_duplicate(tmp_path):
+    """Should NOT flag files inside views/ when a duplicate views.py also exists (package wins)."""
+    app_root = tmp_path / "broadcasting"
+    app_root.mkdir()
+    (app_root / "apps.py").write_text("")
+
+    (app_root / "views.py").write_text("# stray flat views module")
+
+    views_pkg = app_root / "views"
+    views_pkg.mkdir()
+    (views_pkg / "__init__.py").write_text("")
+    custom_file = views_pkg / "custom.py"
+    custom_file.write_text("# views package module")
+
+    results = lint_code("# dummy", filename=str(custom_file))
+    assert len(messages_for(results, "DJA008")) == 0
+
+
+def test_dja008_no_violation_views_dir_without_init_is_not_duplicate(tmp_path):
+    """Should NOT flag views.py when a same-named dir exists but isn't a real package."""
+    app_root = tmp_path / "broadcasting"
+    app_root.mkdir()
+    (app_root / "apps.py").write_text("")
+
+    views_file = app_root / "views.py"
+    views_file.write_text("# views module")
+
+    not_a_package = app_root / "views"
+    not_a_package.mkdir()
+    (not_a_package / "notes.txt").write_text("just some notes")
+
+    results = lint_code("# dummy", filename=str(views_file))
+    assert len(messages_for(results, "DJA008")) == 0
+
+
+def test_dja008_violation_serializers_file_and_package_both_exist(tmp_path):
+    """Should flag serializers.py when a serializers/ package also exists for the same app."""
+    app_root = tmp_path / "healthcare"
+    app_root.mkdir()
+    (app_root / "apps.py").write_text("")
+
+    serializers_file = app_root / "serializers.py"
+    serializers_file.write_text("# stray flat serializers module")
+
+    serializers_pkg = app_root / "serializers"
+    serializers_pkg.mkdir()
+    (serializers_pkg / "__init__.py").write_text("")
+
+    results = lint_code("# dummy", filename=str(serializers_file))
+    assert len(messages_for(results, "DJA008")) == 1
+
+
 def test_dja008_line_col_is_module_level(tmp_path):
     """DJA008 violation should report line 1, col 0 (top of module)."""
     app_root = tmp_path / "app"
