@@ -10,20 +10,75 @@ class DjangoFilterSetChecker(AixconChecker):
         "W9001": (
             "FilterSet field does not exist in Meta.model or is not defined as a filter method",
             "django-filterset",
-            "FilterSet should have fields that exist in Meta.model or are defined as filter methods",
+            "FilterSet should have fields that exist in Meta.model or are defined as "
+            "filter methods",
         ),
     }
 
     def visit_classdef(self, node: nodes.ClassDef) -> None:
-        if self._is_filterset(node) and self._has_meta_class(node):
-            if self.linter.verbose:
-                for child in node.body:
-                    if isinstance(child, nodes.ClassDef) and child.name == "Meta":
-                        print(child.repr_tree())
-                        model = self._get_model_class(child)
-                        if model is not None:
-                            print(model.repr_tree())
-                            print(self._get_model_field_names(model))
+        if not (self._is_filterset(node) and self._has_meta_class(node)):
+            return
+        meta_node: nodes.ClassDef | None = None
+        for child in node.body:
+            if isinstance(child, nodes.ClassDef) and child.name == "Meta":
+                meta_node = child
+                break
+        if meta_node is None:
+            return
+        model = self._get_model_class(meta_node)
+        model_fields = self._get_model_field_names(model) if model is not None else set()
+        method_names = self._get_method_names(node)
+
+        for field_name, field_node in self._get_meta_fields(meta_node):
+            if field_name in model_fields:
+                continue
+            if f"filter_{field_name}" in method_names:
+                continue
+            method = self._get_declared_filter_method(node, field_name)
+            if method is not None and method in method_names:
+                continue
+            self.add_message(self.name, node=field_node)
+
+    def _get_meta_fields(self, meta_node: nodes.ClassDef) -> list[tuple[str, nodes.Const]]:
+        for child in meta_node.body:
+            if not isinstance(child, nodes.Assign):
+                continue
+            if not any(
+                isinstance(target, nodes.AssignName) and target.name == "fields"
+                for target in child.targets
+            ):
+                continue
+            if not isinstance(child.value, (nodes.List, nodes.Tuple)):
+                return []
+            fields: list[tuple[str, nodes.Const]] = []
+            for elt in child.value.elts:
+                if isinstance(elt, nodes.Const) and isinstance(elt.value, str):
+                    fields.append((elt.value, elt))
+            return fields
+        return []
+
+    def _get_method_names(self, node: nodes.ClassDef) -> set[str]:
+        return {child.name for child in node.body if isinstance(child, nodes.FunctionDef)}
+
+    def _get_declared_filter_method(self, node: nodes.ClassDef, field_name: str) -> str | None:
+        for child in node.body:
+            if not isinstance(child, nodes.Assign):
+                continue
+            if not any(
+                isinstance(target, nodes.AssignName) and target.name == field_name
+                for target in child.targets
+            ):
+                continue
+            if not isinstance(child.value, nodes.Call):
+                return None
+            for keyword in child.value.keywords or []:
+                if (
+                    keyword.arg == "method"
+                    and isinstance(keyword.value, nodes.Const)
+                    and isinstance(keyword.value.value, str)
+                ):
+                    return keyword.value.value
+        return None
 
     def _get_model_class(self, meta_node: nodes.ClassDef) -> nodes.ClassDef | None:
         for child in meta_node.body:

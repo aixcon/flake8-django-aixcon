@@ -54,8 +54,9 @@ def test_message_templates_keep_the_dja_code():
         assert dja_code in template, f"{msg_id} template should mention {dja_code}"
 
 
-def test_thirteen_checkers_each_defining_one_message():
-    """There should be 13 per-rule checkers defining 13 messages total (DJA001–DJA013)."""
-    assert len(CHECKERS) == 13
+def test_fourteen_checkers_each_defining_one_message():
+    """There should be 14 per-rule checkers: 13 legacy DJA001-DJA013 rules plus the
+    pylint-native DjangoFilterSetChecker (W9001), defining 14 messages total."""
+    assert len(CHECKERS) == 14
     assert all(len(checker.msgs) == 1 for checker in CHECKERS)
-    assert len(ALL_MSGS) == 13
+    assert len(ALL_MSGS) == 14
