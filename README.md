@@ -6,7 +6,7 @@ conventions.
 > Migrated from the original `flake8-django-aixcon` plugin. The rule set (DJA001–DJA013)
 > is unchanged; the engine is now pylint (astroid-based) instead of flake8, and each rule
 > now also has a pylint message id and symbol. The `DJA0NN` code is kept in every message
-> text for continuity.
+> text for continuity. DJA014 was added afterwards, directly as a pylint check.
 
 ## Installation
 
@@ -50,7 +50,7 @@ ruff), disable everything and re-enable this plugin's messages:
 
 ```bash
 pylint --load-plugins=pylint_django_aixcon --disable=all \
-  --enable=django-bare-request-param-cast,django-filterset-in-parameters,django-sensitive-user-id-in-url,django-pagination-outside-pagination-module,django-view-outside-views-module,django-serializer-outside-serializers-module,django-url-outside-urls-module,django-convention-module-not-at-app-root,django-test-outside-tests-module,django-tag-constant-outside-tags-module,django-schema-tag-string-literal,django-schema-tag-not-from-tags-module,django-viewset-action-extend-schema \
+  --enable=django-bare-request-param-cast,django-filterset-in-parameters,django-sensitive-user-id-in-url,django-pagination-outside-pagination-module,django-view-outside-views-module,django-serializer-outside-serializers-module,django-url-outside-urls-module,django-convention-module-not-at-app-root,django-test-outside-tests-module,django-tag-constant-outside-tags-module,django-schema-tag-string-literal,django-schema-tag-not-from-tags-module,django-viewset-action-extend-schema,django-extend-schema-view \
   your_app/
 ```
 
@@ -74,6 +74,7 @@ inside each message text.
 | **DJA011** | `C9911`   | `django-schema-tag-string-literal`              | `@extend_schema(tags=...)` must reference an imported constant, not a hardcoded string literal                                |
 | **DJA012** | `C9912`   | `django-schema-tag-not-from-tags-module`        | Tag references in `@extend_schema(tags=...)` must be imported from a tags module, not from `views.py` or elsewhere            |
 | **DJA013** | `C9913`   | `django-viewset-action-extend-schema`           | ViewSet action methods must not use `@extend_schema` directly — document actions via `@extend_schema_view` at the class level |
+| **DJA014** | `C9914`   | `django-extend-schema-view`                     | Every `ViewSetMixin` subclass must carry a class-level `@extend_schema_view` (or plain class-level `@extend_schema`, e.g. just for shared `tags=[...]`) decorator |
 
 ## Examples
 
@@ -228,6 +229,43 @@ from drf_spectacular.utils import extend_schema, extend_schema_view
     partial_update=extend_schema(summary="Foo 부분 수정", tags=["Foo"]),
     destroy=extend_schema(summary="Foo 삭제", tags=["Foo"]),
 )
+class FooViewSet(viewsets.ModelViewSet):
+    queryset = Foo.objects.all()
+    serializer_class = FooSerializer
+```
+
+### DJA014
+
+**Bad:**
+
+```python
+from rest_framework import viewsets
+
+class FooViewSet(viewsets.ModelViewSet):
+    queryset = Foo.objects.all()
+    serializer_class = FooSerializer
+```
+
+**Good:**
+
+```python
+from rest_framework import viewsets
+from drf_spectacular.utils import extend_schema, extend_schema_view
+
+@extend_schema_view(
+    list=extend_schema(summary="Foo 목록 조회", tags=["Foo"]),
+    retrieve=extend_schema(summary="Foo 상세 조회", tags=["Foo"]),
+)
+class FooViewSet(viewsets.ModelViewSet):
+    queryset = Foo.objects.all()
+    serializer_class = FooSerializer
+```
+
+A plain class-level `@extend_schema(...)` also satisfies the rule, for viewsets that
+only need shared tags rather than per-action documentation:
+
+```python
+@extend_schema(tags=["Foo"])
 class FooViewSet(viewsets.ModelViewSet):
     queryset = Foo.objects.all()
     serializer_class = FooSerializer

@@ -27,6 +27,7 @@ SYMBOL = {
     "DJA011": "django-schema-tag-string-literal",
     "DJA012": "django-schema-tag-not-from-tags-module",
     "DJA013": "django-viewset-action-extend-schema",
+    "DJA014": "django-extend-schema-view",
 }
 
 

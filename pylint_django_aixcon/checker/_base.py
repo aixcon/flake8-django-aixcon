@@ -14,6 +14,7 @@ import os
 from typing import TYPE_CHECKING
 
 from astroid import nodes
+from astroid.bases import Proxy
 from pylint.checkers import BaseChecker
 from pylint.lint import PyLinter
 
@@ -46,7 +47,7 @@ def is_in_module_or_package(filename: str, stem: str) -> bool:
     return os.path.basename(os.path.dirname(filename)) == stem
 
 
-def attr_or_name(node: nodes.NodeNG) -> str:
+def attr_or_name(node: nodes.NodeNG | Proxy) -> str:
     """Final identifier of a ``Name``/``Attribute`` node, else ``""``.
 
     - ``Name`` ``PageNumberPagination``                     -> ``PageNumberPagination``

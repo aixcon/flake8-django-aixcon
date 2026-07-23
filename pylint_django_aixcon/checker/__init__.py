@@ -1,4 +1,4 @@
-"""Per-rule class-based checkers (DJA001-DJA013)."""
+"""Per-rule class-based checkers (DJA001-DJA014, plus W9001)."""
 
 from __future__ import annotations
 
