@@ -10,14 +10,16 @@ class DjangoFilterSetChecker(AixconChecker):
         "W9001": (
             "FilterSet field does not exist in Meta.model or is not defined as a filter method",
             "django-filterset",
-            "FilterSet should have fields that exist in Meta.model or are defined as filter methods"
+            "FilterSet should have fields that exist in Meta.model or are defined as filter methods",
         ),
     }
 
     def visit_classdef(self, node: nodes.ClassDef) -> None:
-        if self._is_filterset(node):
+        if self._is_filterset(node) and self._has_meta_class(node):
             if self.linter.verbose:
-                print(node)
+                for child in node.body:
+                    if isinstance(child, nodes.ClassDef) and child.name == "Meta":
+                        print(child.repr_tree())
 
     def _is_filterset(self, node: nodes.ClassDef) -> bool:
         for base in node.bases:
@@ -29,8 +31,12 @@ class DjangoFilterSetChecker(AixconChecker):
                 if not isinstance(ancestor, nodes.ClassDef):
                     continue
                 if any(
-                    "BaseFilterSet" in klass.qname()
-                    for klass in (ancestor, *ancestor.ancestors())
+                    "BaseFilterSet" in klass.qname() for klass in (ancestor, *ancestor.ancestors())
                 ):
                     return True
         return False
+
+    def _has_meta_class(self, node: nodes.ClassDef) -> bool:
+        return any(
+            isinstance(child, nodes.ClassDef) and child.name == "Meta" for child in node.body
+        )
