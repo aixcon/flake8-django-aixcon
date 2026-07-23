@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from .BareRequestParameterCastingChecker import BareRequestParameterCastingChecker
 from .DjangoConventionModuleNotAtAppRootChecker import DjangoConventionModuleNotAtAppRootChecker
+from .DjangoFilterSetChecker import DjangoFilterSetChecker
 from .DjangoFilterSetInParametersChecker import DjangoFilterSetInParametersChecker
 from .DjangoPaginationOutsidePaginationModuleChecker import (
     DjangoPaginationOutsidePaginationModuleChecker,
@@ -34,4 +35,5 @@ CHECKERS = [
     DjangoSchemaTagStringLiteralChecker,
     DjangoSchemaTagNotFromTagsModuleChecker,
     DjangoViewsetActionExtendSchemaChecker,
+    DjangoFilterSetChecker,
 ]

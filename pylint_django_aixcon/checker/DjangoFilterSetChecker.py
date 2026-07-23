@@ -1,0 +1,36 @@
+from astroid import nodes
+from astroid.exceptions import InferenceError
+
+from pylint_django_aixcon.checker._base import AixconChecker
+
+
+class DjangoFilterSetChecker(AixconChecker):
+    name = "django-filterset"
+    msgs = {
+        "W9001": (
+            "FilterSet field does not exist in Meta.model or is not defined as a filter method",
+            "django-filterset",
+            "FilterSet should have fields that exist in Meta.model or are defined as filter methods"
+        ),
+    }
+
+    def visit_classdef(self, node: nodes.ClassDef) -> None:
+        if self._is_filterset(node):
+            if self.linter.verbose:
+                print(node)
+
+    def _is_filterset(self, node: nodes.ClassDef) -> bool:
+        for base in node.bases:
+            try:
+                inferred = base.inferred()
+            except InferenceError:
+                continue
+            for ancestor in inferred:
+                if not isinstance(ancestor, nodes.ClassDef):
+                    continue
+                if any(
+                    "BaseFilterSet" in klass.qname()
+                    for klass in (ancestor, *ancestor.ancestors())
+                ):
+                    return True
+        return False

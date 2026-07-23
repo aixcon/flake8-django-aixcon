@@ -16,6 +16,7 @@ __author__ = "Aixcon Dev Team"
 from pylint_django_aixcon.checker import (
     BareRequestParameterCastingChecker,
     DjangoConventionModuleNotAtAppRootChecker,
+    DjangoFilterSetChecker,
     DjangoFilterSetInParametersChecker,
     DjangoPaginationOutsidePaginationModuleChecker,
     DjangoSchemaTagNotFromTagsModuleChecker,
@@ -47,3 +48,4 @@ def register(linter: PyLinter) -> None:
     linter.register_checker(DjangoSchemaTagStringLiteralChecker(linter))
     linter.register_checker(DjangoSchemaTagNotFromTagsModuleChecker(linter))
     linter.register_checker(DjangoViewsetActionExtendSchemaChecker(linter))
+    linter.register_checker(DjangoFilterSetChecker(linter))
