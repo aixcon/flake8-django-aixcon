@@ -1,4 +1,4 @@
-"""Test helpers: drive ``DjangoAixconChecker`` over a code string.
+"""Test helpers: drive every Aixcon Django checker over a code string.
 
 The suite keeps speaking the team's ``DJA0NN`` vocabulary via :data:`SYMBOL`, even
 though pylint identifies each rule by a message *symbol* (and a numeric id in block 99).
@@ -10,7 +10,7 @@ import astroid
 from pylint.testutils import UnittestLinter
 from pylint.utils import ASTWalker
 
-from pylint_django_aixcon.checker import DjangoAixconChecker
+from pylint_django_aixcon.checker import CHECKERS
 
 # DJA code -> pylint message symbol.
 SYMBOL = {
@@ -37,9 +37,9 @@ def lint_code(code: str, filename: str = "test.py"):
     message *symbol*), ``.line``, ``.col_offset`` and ``.node``.
     """
     linter = UnittestLinter()
-    checker = DjangoAixconChecker(linter)
     walker = ASTWalker(linter)
-    walker.add_checker(checker)
+    for checker_cls in CHECKERS:
+        walker.add_checker(checker_cls(linter))
     module = astroid.parse(code, path=filename)
     walker.walk(module)
     return list(linter.release_messages())

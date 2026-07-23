@@ -9,7 +9,7 @@ description = "Custom pylint plugin enforcing Aixcon Django project conventions"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
-    "pylint>=3.3",
+    "pylint>=4",
 ]
 
 [tool.setuptools.packages.find]

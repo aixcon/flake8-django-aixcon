@@ -3,8 +3,11 @@
 from pylint.lint import PyLinter
 
 from pylint_django_aixcon import register
-from pylint_django_aixcon.checker import DjangoAixconChecker
+from pylint_django_aixcon.checker import CHECKERS
 from tests.utils import SYMBOL
+
+# The full msgs catalog across every per-rule checker (each owns exactly one message).
+ALL_MSGS = {msg_id: msg for checker in CHECKERS for msg_id, msg in checker.msgs.items()}
 
 # Expected (DJA code, numeric message id, symbol) for all 13 rules.
 EXPECTED = {
@@ -24,13 +27,13 @@ EXPECTED = {
 }
 
 
-def test_register_adds_checker():
-    """register() should add exactly the DjangoAixconChecker."""
+def test_register_adds_every_rule_checker():
+    """register() should add exactly one checker per rule (DJA001–DJA013)."""
     linter = PyLinter()
     before = {type(c) for c in linter.get_checkers()}
     register(linter)
-    after = {type(c) for c in linter.get_checkers()}
-    assert DjangoAixconChecker in after - before
+    added = {type(c) for c in linter.get_checkers()} - before
+    assert added == set(CHECKERS)
 
 
 def test_all_messages_registered_with_expected_ids_and_symbols():
@@ -46,12 +49,13 @@ def test_all_messages_registered_with_expected_ids_and_symbols():
 
 def test_message_templates_keep_the_dja_code():
     """Each rendered message keeps its DJA0NN token for continuity with flake8 output."""
-    checker_msgs = DjangoAixconChecker.msgs
     for dja_code, msg_id in EXPECTED.items():
-        template = checker_msgs[msg_id][0]
+        template = ALL_MSGS[msg_id][0]
         assert dja_code in template, f"{msg_id} template should mention {dja_code}"
 
 
-def test_thirteen_messages_defined():
-    """The checker should define exactly 13 messages (DJA001–DJA013)."""
-    assert len(DjangoAixconChecker.msgs) == 13
+def test_thirteen_checkers_each_defining_one_message():
+    """There should be 13 per-rule checkers defining 13 messages total (DJA001–DJA013)."""
+    assert len(CHECKERS) == 13
+    assert all(len(checker.msgs) == 1 for checker in CHECKERS)
+    assert len(ALL_MSGS) == 13

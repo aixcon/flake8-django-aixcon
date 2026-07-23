@@ -13,12 +13,13 @@ from typing import TYPE_CHECKING
 __version__ = "0.2.0"
 __author__ = "Aixcon Dev Team"
 
+from pylint_django_aixcon.checker.BareRequestParameterCastingChecker import (
+    BareRequestParameterCastingChecker,
+)
+
 if TYPE_CHECKING:
     from pylint.lint import PyLinter
 
 
 def register(linter: PyLinter) -> None:
-    """Register the Aixcon Django checker (required by ``load-plugins``)."""
-    from .checker import DjangoAixconChecker
-
-    linter.register_checker(DjangoAixconChecker(linter))
+    linter.register_checker(BareRequestParameterCastingChecker(linter))
