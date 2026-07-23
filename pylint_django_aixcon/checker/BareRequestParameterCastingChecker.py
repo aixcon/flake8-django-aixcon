@@ -1,13 +1,13 @@
 from astroid import nodes
-from pylint.checkers import BaseChecker
 
 from .._helpers import attr_or_name
+from ._base import AixconChecker
 
 _CAST_FUNCS = frozenset({"int", "float", "Decimal"})
 _REQUEST_ATTRS = frozenset({"query_params", "GET", "POST", "data"})
 
 
-class BareRequestParameterCastingChecker(BaseChecker):
+class BareRequestParameterCastingChecker(AixconChecker):
     name = "bare-request-parameter-casting"
     msgs = {
         "W9901": (
@@ -28,7 +28,6 @@ class BareRequestParameterCastingChecker(BaseChecker):
                 self.add_message(self.name, node=node)
                 return
 
-
     def _is_request_param_get(self, node: nodes.NodeNG) -> bool:
         """True for ``<request-chain>.<query_params|GET|POST|data>.get(...)`` calls."""
         if not isinstance(node, nodes.Call):
@@ -37,12 +36,10 @@ class BareRequestParameterCastingChecker(BaseChecker):
             return False
         return self._is_request_attribute_chain(node.func.expr)
 
-
     def _is_request_attribute_chain(self, node: nodes.NodeNG) -> bool:
         if isinstance(node, nodes.Attribute) and node.attrname in _REQUEST_ATTRS:
             return self._is_request_base(node.expr)
         return False
-
 
     def _is_request_base(self, node: nodes.NodeNG) -> bool:
         """True if node is ``request`` or any attribute chain ending in ``request``."""
