@@ -240,6 +240,6 @@ uv sync
 uv run pytest
 ```
 
-The checker lives in `pylint_django_aixcon/checker.py` (a single `BaseChecker`), with each
-rule's logic in its own `pylint_django_aixcon/rules/dja0NN.py` module. Tests drive the
-checker through pylint's `ASTWalker` + `UnittestLinter` (see `tests/utils.py`).
+Each rule is its own `BaseChecker` subclass in `pylint_django_aixcon/checker/`, registered
+one-by-one in `pylint_django_aixcon/__init__.py`. Tests drive the checkers through pylint's
+`ASTWalker` + `UnittestLinter` (see `tests/utils.py`).

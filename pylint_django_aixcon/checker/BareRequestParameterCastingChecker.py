@@ -1,19 +1,18 @@
 from astroid import nodes
 
-from .._helpers import attr_or_name
-from ._base import AixconChecker
+from ._base import AixconChecker, attr_or_name
 
 _CAST_FUNCS = frozenset({"int", "float", "Decimal"})
 _REQUEST_ATTRS = frozenset({"query_params", "GET", "POST", "data"})
 
 
 class BareRequestParameterCastingChecker(AixconChecker):
-    name = "bare-request-parameter-casting"
+    name = "django-bare-request-param-cast"
     msgs = {
         "W9901": (
             "DJA001 avoid bare int()/float() cast on request query/data param — "
             "raises ValueError (500) on invalid input; use a serializers.Serializer for validation",
-            {name},
+            name,
             "Casting a request query/data parameter directly with int()/float()/Decimal() "
             "raises ValueError (HTTP 500) on invalid input. Validate and coerce the value "
             "through a serializers.Serializer instead.",

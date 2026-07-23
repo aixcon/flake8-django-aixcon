@@ -13,8 +13,20 @@ from typing import TYPE_CHECKING
 __version__ = "0.2.0"
 __author__ = "Aixcon Dev Team"
 
-from pylint_django_aixcon.checker.BareRequestParameterCastingChecker import (
+from pylint_django_aixcon.checker import (
     BareRequestParameterCastingChecker,
+    DjangoConventionModuleNotAtAppRootChecker,
+    DjangoFilterSetInParametersChecker,
+    DjangoPaginationOutsidePaginationModuleChecker,
+    DjangoSchemaTagNotFromTagsModuleChecker,
+    DjangoSchemaTagStringLiteralChecker,
+    DjangoSensitiveUserIdInUrlChecker,
+    DjangoSerializerOutsideSerializersModuleChecker,
+    DjangoTagConstantOutsideTagsModuleChecker,
+    DjangoTestOutsideTestsModuleChecker,
+    DjangoUrlOutsideUrlsModuleChecker,
+    DjangoViewOutsideViewsModuleChecker,
+    DjangoViewsetActionExtendSchemaChecker,
 )
 
 if TYPE_CHECKING:
@@ -23,3 +35,15 @@ if TYPE_CHECKING:
 
 def register(linter: PyLinter) -> None:
     linter.register_checker(BareRequestParameterCastingChecker(linter))
+    linter.register_checker(DjangoFilterSetInParametersChecker(linter))
+    linter.register_checker(DjangoSensitiveUserIdInUrlChecker(linter))
+    linter.register_checker(DjangoPaginationOutsidePaginationModuleChecker(linter))
+    linter.register_checker(DjangoViewOutsideViewsModuleChecker(linter))
+    linter.register_checker(DjangoSerializerOutsideSerializersModuleChecker(linter))
+    linter.register_checker(DjangoUrlOutsideUrlsModuleChecker(linter))
+    linter.register_checker(DjangoConventionModuleNotAtAppRootChecker(linter))
+    linter.register_checker(DjangoTestOutsideTestsModuleChecker(linter))
+    linter.register_checker(DjangoTagConstantOutsideTagsModuleChecker(linter))
+    linter.register_checker(DjangoSchemaTagStringLiteralChecker(linter))
+    linter.register_checker(DjangoSchemaTagNotFromTagsModuleChecker(linter))
+    linter.register_checker(DjangoViewsetActionExtendSchemaChecker(linter))
