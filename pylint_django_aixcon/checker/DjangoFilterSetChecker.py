@@ -31,9 +31,11 @@ class DjangoFilterSetChecker(AixconChecker):
 
         for field_name, field_node in self._get_meta_fields(meta_node):
             declared_filter = self._find_declared_filter(node, field_name)
-            if declared_filter is not None:
-                method = self._get_method_kwarg(declared_filter) or f"filter_{field_name}"
-                if method not in method_names:
+            method_kwarg = (
+                self._get_method_kwarg(declared_filter) if declared_filter is not None else None
+            )
+            if method_kwarg is not None:
+                if method_kwarg not in method_names:
                     self.add_message(self.name, node=field_node)
                 continue
 
