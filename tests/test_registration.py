@@ -9,7 +9,7 @@ from tests.utils import SYMBOL
 # The full msgs catalog across every per-rule checker (each owns exactly one message).
 ALL_MSGS = {msg_id: msg for checker in CHECKERS for msg_id, msg in checker.msgs.items()}
 
-# Expected (DJA code, numeric message id, symbol) for all 14 rules.
+# Expected (DJA code, numeric message id, symbol) for all 15 rules.
 EXPECTED = {
     "DJA001": "W9901",
     "DJA002": "C9902",
@@ -25,11 +25,12 @@ EXPECTED = {
     "DJA012": "C9912",
     "DJA013": "C9913",
     "DJA014": "C9914",
+    "DJA015": "C9915",
 }
 
 
 def test_register_adds_every_rule_checker():
-    """register() should add exactly one checker per rule (DJA001–DJA014)."""
+    """register() should add exactly one checker per rule (DJA001–DJA015)."""
     linter = PyLinter()
     before = {type(c) for c in linter.get_checkers()}
     register(linter)
@@ -38,7 +39,7 @@ def test_register_adds_every_rule_checker():
 
 
 def test_all_messages_registered_with_expected_ids_and_symbols():
-    """All 14 messages register with the expected numeric id + symbol (no collisions)."""
+    """All 15 messages register with the expected numeric id + symbol (no collisions)."""
     linter = PyLinter()
     register(linter)
     store = linter.msgs_store
@@ -55,10 +56,10 @@ def test_message_templates_keep_the_dja_code():
         assert dja_code in template, f"{msg_id} template should mention {dja_code}"
 
 
-def test_fifteen_checkers_each_defining_one_message():
-    """There should be 15 per-rule checkers: 13 legacy DJA001-DJA013 rules, the
-    pylint-native DjangoFilterSetChecker (W9001), and DJA014, defining 15 messages
-    total."""
-    assert len(CHECKERS) == 15
+def test_sixteen_checkers_each_defining_one_message():
+    """There should be 16 per-rule checkers: 13 legacy DJA001-DJA013 rules, the
+    pylint-native DjangoFilterSetChecker (W9001), and DJA014/DJA015, defining 16
+    messages total."""
+    assert len(CHECKERS) == 16
     assert all(len(checker.msgs) == 1 for checker in CHECKERS)
-    assert len(ALL_MSGS) == 15
+    assert len(ALL_MSGS) == 16

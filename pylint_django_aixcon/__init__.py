@@ -19,6 +19,7 @@ from pylint_django_aixcon.checker import (
     DjangoFilterSetChecker,
     DjangoFilterSetInParametersChecker,
     DjangoPaginationOutsidePaginationModuleChecker,
+    DjangoResponseChecker,
     DjangoSchemaTagNotFromTagsModuleChecker,
     DjangoSchemaTagStringLiteralChecker,
     DjangoSensitiveUserIdInUrlChecker,
@@ -51,3 +52,4 @@ def register(linter: PyLinter) -> None:
     linter.register_checker(DjangoViewsetActionExtendSchemaChecker(linter))
     linter.register_checker(DjangoFilterSetChecker(linter))
     linter.register_checker(DjangoViewChecker(linter))
+    linter.register_checker(DjangoResponseChecker(linter))

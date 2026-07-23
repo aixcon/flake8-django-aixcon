@@ -1,4 +1,4 @@
-"""Per-rule class-based checkers (DJA001-DJA014, plus W9001)."""
+"""Per-rule class-based checkers (DJA001-DJA015, plus W9001)."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ from .DjangoTestOutsideTestsModuleChecker import DjangoTestOutsideTestsModuleChe
 from .DjangoUrlOutsideUrlsModuleChecker import DjangoUrlOutsideUrlsModuleChecker
 from .DjangoViewOutsideViewsModuleChecker import DjangoViewOutsideViewsModuleChecker
 from .DjangoViewsetActionExtendSchemaChecker import DjangoViewsetActionExtendSchemaChecker
-from .view import DjangoViewChecker
+from .view import DjangoResponseChecker, DjangoViewChecker
 
 CHECKERS = [
     BareRequestParameterCastingChecker,
@@ -38,4 +38,5 @@ CHECKERS = [
     DjangoViewsetActionExtendSchemaChecker,
     DjangoFilterSetChecker,
     DjangoViewChecker,
+    DjangoResponseChecker,
 ]

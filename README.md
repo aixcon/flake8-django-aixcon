@@ -6,7 +6,7 @@ conventions.
 > Migrated from the original `flake8-django-aixcon` plugin. The rule set (DJA001–DJA013)
 > is unchanged; the engine is now pylint (astroid-based) instead of flake8, and each rule
 > now also has a pylint message id and symbol. The `DJA0NN` code is kept in every message
-> text for continuity. DJA014 was added afterwards, directly as a pylint check.
+> text for continuity. DJA014 and DJA015 were added afterwards, directly as pylint checks.
 
 ## Installation
 
@@ -50,7 +50,7 @@ ruff), disable everything and re-enable this plugin's messages:
 
 ```bash
 pylint --load-plugins=pylint_django_aixcon --disable=all \
-  --enable=django-bare-request-param-cast,django-filterset-in-parameters,django-sensitive-user-id-in-url,django-pagination-outside-pagination-module,django-view-outside-views-module,django-serializer-outside-serializers-module,django-url-outside-urls-module,django-convention-module-not-at-app-root,django-test-outside-tests-module,django-tag-constant-outside-tags-module,django-schema-tag-string-literal,django-schema-tag-not-from-tags-module,django-viewset-action-extend-schema,django-extend-schema-view \
+  --enable=django-bare-request-param-cast,django-filterset-in-parameters,django-sensitive-user-id-in-url,django-pagination-outside-pagination-module,django-view-outside-views-module,django-serializer-outside-serializers-module,django-url-outside-urls-module,django-convention-module-not-at-app-root,django-test-outside-tests-module,django-tag-constant-outside-tags-module,django-schema-tag-string-literal,django-schema-tag-not-from-tags-module,django-viewset-action-extend-schema,django-extend-schema-view,django-response-status-documented \
   your_app/
 ```
 
@@ -75,6 +75,7 @@ inside each message text.
 | **DJA012** | `C9912`   | `django-schema-tag-not-from-tags-module`        | Tag references in `@extend_schema(tags=...)` must be imported from a tags module, not from `views.py` or elsewhere            |
 | **DJA013** | `C9913`   | `django-viewset-action-extend-schema`           | ViewSet action methods must not use `@extend_schema` directly — document actions via `@extend_schema_view` at the class level |
 | **DJA014** | `C9914`   | `django-extend-schema-view`                     | Every `ViewSetMixin` subclass must carry a class-level `@extend_schema_view` (or plain class-level `@extend_schema`, e.g. just for shared `tags=[...]`) decorator |
+| **DJA015** | `C9915`   | `django-response-status-documented`             | `return Response(..., status=...)` inside a ViewSet action must have its status code declared in that action's `@extend_schema(responses={...})`                              |
 
 ## Examples
 
@@ -270,6 +271,46 @@ class FooViewSet(viewsets.ModelViewSet):
     queryset = Foo.objects.all()
     serializer_class = FooSerializer
 ```
+
+### DJA015
+
+**Bad:**
+
+```python
+@extend_schema_view(
+    list=extend_schema(responses={200: FooSerializer}),
+)
+class FooViewSet(viewsets.ModelViewSet):
+    def list(self, request):
+        try:
+            return super().list(request)
+        except ValueError as e:
+            # 400 is never mentioned in `responses={...}` above.
+            return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+```
+
+**Good:**
+
+```python
+@extend_schema_view(
+    list=extend_schema(
+        responses={
+            200: FooSerializer,
+            400: OpenApiResponse(description="Invalid parameters"),
+        },
+    ),
+)
+class FooViewSet(viewsets.ModelViewSet):
+    def list(self, request):
+        try:
+            return super().list(request)
+        except ValueError as e:
+            return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+```
+
+A shared class-level `@extend_schema(responses={...})` (see DJA014) documents every
+action's returns at once, and an action missing from `@extend_schema_view(...)` entirely
+is left to DJA014 rather than flagged here.
 
 ## Development
 
