@@ -1,6 +1,6 @@
 """Tests for DJA013: ViewSet action method @extend_schema check."""
 
-from tests.utils import check_code
+from .utils import lint_code, messages_for
 
 
 def test_dja013_extend_schema_on_list_action():
@@ -17,10 +17,8 @@ class MyViewSet(ModelViewSet):
     def list(self, request):
         return super().list(request)
 """
-    results = check_code(code)
-    dja013_results = [r for r in results if "DJA013" in r[2]]
-    assert len(dja013_results) == 1
-    assert "DJA013" in dja013_results[0][2]
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA013")) == 1
 
 
 def test_dja013_extend_schema_on_create_action():
@@ -37,9 +35,8 @@ class MyViewSet(ModelViewSet):
     def create(self, request):
         return super().create(request)
 """
-    results = check_code(code)
-    dja013_results = [r for r in results if "DJA013" in r[2]]
-    assert len(dja013_results) == 1
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA013")) == 1
 
 
 def test_dja013_extend_schema_on_retrieve_action():
@@ -56,9 +53,8 @@ class MyViewSet(ModelViewSet):
     def retrieve(self, request, pk=None):
         return super().retrieve(request, pk)
 """
-    results = check_code(code)
-    dja013_results = [r for r in results if "DJA013" in r[2]]
-    assert len(dja013_results) == 1
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA013")) == 1
 
 
 def test_dja013_extend_schema_on_update_action():
@@ -75,9 +71,8 @@ class MyViewSet(ModelViewSet):
     def update(self, request, pk=None):
         return super().update(request, pk)
 """
-    results = check_code(code)
-    dja013_results = [r for r in results if "DJA013" in r[2]]
-    assert len(dja013_results) == 1
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA013")) == 1
 
 
 def test_dja013_extend_schema_on_partial_update_action():
@@ -94,9 +89,8 @@ class MyViewSet(ModelViewSet):
     def partial_update(self, request, pk=None):
         return super().partial_update(request, pk)
 """
-    results = check_code(code)
-    dja013_results = [r for r in results if "DJA013" in r[2]]
-    assert len(dja013_results) == 1
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA013")) == 1
 
 
 def test_dja013_extend_schema_on_destroy_action():
@@ -113,9 +107,8 @@ class MyViewSet(ModelViewSet):
     def destroy(self, request, pk=None):
         return super().destroy(request, pk)
 """
-    results = check_code(code)
-    dja013_results = [r for r in results if "DJA013" in r[2]]
-    assert len(dja013_results) == 1
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA013")) == 1
 
 
 def test_dja013_extend_schema_on_custom_action():
@@ -131,9 +124,8 @@ class MyViewSet(ViewSet):
     def custom_action(self, request):
         return Response({"status": "ok"})
 """
-    results = check_code(code)
-    dja013_results = [r for r in results if "DJA013" in r[2]]
-    assert len(dja013_results) == 1
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA013")) == 1
 
 
 def test_dja013_extend_schema_stacked_with_other_decorator():
@@ -154,9 +146,8 @@ class MyViewSet(ModelViewSet):
     def list(self, request):
         return super().list(request)
 """
-    results = check_code(code)
-    dja013_results = [r for r in results if "DJA013" in r[2]]
-    assert len(dja013_results) == 1
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA013")) == 1
 
 
 def test_dja013_multiple_violations_in_one_viewset():
@@ -181,9 +172,8 @@ class MyViewSet(ModelViewSet):
     def retrieve(self, request, pk=None):
         return super().retrieve(request, pk)
 """
-    results = check_code(code)
-    dja013_results = [r for r in results if "DJA013" in r[2]]
-    assert len(dja013_results) == 3
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA013")) == 3
 
 
 def test_dja013_negative_extend_schema_view_at_class_level():
@@ -206,9 +196,8 @@ class MyViewSet(ModelViewSet):
     def create(self, request):
         return super().create(request)
 """
-    results = check_code(code)
-    dja013_results = [r for r in results if "DJA013" in r[2]]
-    assert len(dja013_results) == 0
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA013")) == 0
 
 
 def test_dja013_negative_no_decorator():
@@ -226,9 +215,8 @@ class MyViewSet(ModelViewSet):
     def create(self, request):
         return super().create(request)
 """
-    results = check_code(code)
-    dja013_results = [r for r in results if "DJA013" in r[2]]
-    assert len(dja013_results) == 0
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA013")) == 0
 
 
 def test_dja013_negative_apiview_with_extend_schema():
@@ -242,9 +230,8 @@ class MyView(APIView):
     def get(self, request):
         return Response({})
 """
-    results = check_code(code)
-    dja013_results = [r for r in results if "DJA013" in r[2]]
-    assert len(dja013_results) == 0
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA013")) == 0
 
 
 def test_dja013_negative_generic_apiview_with_extend_schema():
@@ -261,9 +248,8 @@ class MyView(GenericAPIView):
     def get(self, request):
         return self.list(request)
 """
-    results = check_code(code)
-    dja013_results = [r for r in results if "DJA013" in r[2]]
-    assert len(dja013_results) == 0
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA013")) == 0
 
 
 def test_dja013_negative_helper_method_with_extend_schema():
@@ -280,9 +266,8 @@ class MyViewSet(ModelViewSet):
     def _helper_method(self, data):
         return data
 """
-    results = check_code(code)
-    dja013_results = [r for r in results if "DJA013" in r[2]]
-    assert len(dja013_results) == 0
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA013")) == 0
 
 
 def test_dja013_viewset_via_attribute_access():
@@ -299,9 +284,8 @@ class MyViewSet(viewsets.ModelViewSet):
     def list(self, request):
         return super().list(request)
 """
-    results = check_code(code)
-    dja013_results = [r for r in results if "DJA013" in r[2]]
-    assert len(dja013_results) == 1
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA013")) == 1
 
 
 def test_dja013_negative_custom_base_class_not_in_known_set():
@@ -317,9 +301,8 @@ class MyViewSet(MyBaseViewSet):
     def list(self, request):
         return []
 """
-    results = check_code(code)
-    dja013_results = [r for r in results if "DJA013" in r[2]]
-    assert len(dja013_results) == 0
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA013")) == 0
 
 
 def test_dja013_negative_unknown_base_class():
@@ -335,9 +318,8 @@ class MyView(ViewSetMixinHelper):
     def list(self, request):
         return []
 """
-    results = check_code(code)
-    dja013_results = [r for r in results if "DJA013" in r[2]]
-    assert len(dja013_results) == 0
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA013")) == 0
 
 
 def test_dja013_readonly_modelviewset_with_extend_schema():
@@ -354,9 +336,8 @@ class MyViewSet(ReadOnlyModelViewSet):
     def list(self, request):
         return super().list(request)
 """
-    results = check_code(code)
-    dja013_results = [r for r in results if "DJA013" in r[2]]
-    assert len(dja013_results) == 1
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA013")) == 1
 
 
 def test_dja013_action_decorator_variant_attribute_access():
@@ -372,9 +353,8 @@ class MyViewSet(ViewSet):
     def custom_action(self, request):
         return Response({"status": "ok"})
 """
-    results = check_code(code)
-    dja013_results = [r for r in results if "DJA013" in r[2]]
-    assert len(dja013_results) == 1
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA013")) == 1
 
 
 def test_dja013_negative_action_without_extend_schema():
@@ -388,9 +368,8 @@ class MyViewSet(ViewSet):
     def custom_action(self, request):
         return Response({"status": "ok"})
 """
-    results = check_code(code)
-    dja013_results = [r for r in results if "DJA013" in r[2]]
-    assert len(dja013_results) == 0
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA013")) == 0
 
 
 def test_dja013_plain_class_with_extend_schema():
@@ -403,6 +382,5 @@ class MyClass:
     def list(self):
         return []
 """
-    results = check_code(code)
-    dja013_results = [r for r in results if "DJA013" in r[2]]
-    assert len(dja013_results) == 0
+    results = lint_code(code)
+    assert len(messages_for(results, "DJA013")) == 0

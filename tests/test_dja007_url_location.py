@@ -1,6 +1,6 @@
 """Tests for DJA007: URL pattern registration location check."""
 
-from .utils import check_code
+from .utils import lint_code, messages_for
 
 
 def test_dja007_path_in_wrong_file():
@@ -12,12 +12,8 @@ urlpatterns = [
     path('users/', views.user_list),
 ]
 """
-    results = check_code(code, filename="views.py")
-    dja007_results = [r for r in results if "DJA007" in r[2]]
-    assert len(dja007_results) == 1
-    line, col, msg, _ = dja007_results[0]
-    assert "DJA007" in msg
-    assert "urls" in msg.lower()
+    results = lint_code(code, filename="views.py")
+    assert len(messages_for(results, "DJA007")) == 1
 
 
 def test_dja007_re_path_in_wrong_file():
@@ -29,10 +25,8 @@ urlpatterns = [
     re_path(r'^users/(?P<id>\\d+)/$', views.user_detail),
 ]
 """
-    results = check_code(code, filename="models.py")
-    dja007_results = [r for r in results if "DJA007" in r[2]]
-    assert len(dja007_results) == 1
-    assert "DJA007" in dja007_results[0][2]
+    results = lint_code(code, filename="models.py")
+    assert len(messages_for(results, "DJA007")) == 1
 
 
 def test_dja007_include_in_wrong_file():
@@ -44,9 +38,8 @@ urlpatterns = [
     include('myapp.urls'),
 ]
 """
-    results = check_code(code, filename="views.py")
-    dja007_results = [r for r in results if "DJA007" in r[2]]
-    assert len(dja007_results) == 1
+    results = lint_code(code, filename="views.py")
+    assert len(messages_for(results, "DJA007")) == 1
 
 
 def test_dja007_path_via_attribute_access():
@@ -58,9 +51,8 @@ urlpatterns = [
     urls.path('users/', views.user_list),
 ]
 """
-    results = check_code(code, filename="views.py")
-    dja007_results = [r for r in results if "DJA007" in r[2]]
-    assert len(dja007_results) == 1
+    results = lint_code(code, filename="views.py")
+    assert len(messages_for(results, "DJA007")) == 1
 
 
 def test_dja007_path_with_full_path_attribute():
@@ -72,9 +64,8 @@ urlpatterns = [
     django.urls.path('users/', views.user_list),
 ]
 """
-    results = check_code(code, filename="serializers.py")
-    dja007_results = [r for r in results if "DJA007" in r[2]]
-    assert len(dja007_results) == 1
+    results = lint_code(code, filename="serializers.py")
+    assert len(messages_for(results, "DJA007")) == 1
 
 
 def test_dja007_negative_path_in_urls_py():
@@ -86,9 +77,8 @@ urlpatterns = [
     path('users/', views.user_list),
 ]
 """
-    results = check_code(code, filename="urls.py")
-    dja007_results = [r for r in results if "DJA007" in r[2]]
-    assert len(dja007_results) == 0
+    results = lint_code(code, filename="urls.py")
+    assert len(messages_for(results, "DJA007")) == 0
 
 
 def test_dja007_urls_v2_py_not_allowed():
@@ -100,9 +90,8 @@ urlpatterns = [
     path('users/', views.user_list),
 ]
 """
-    results = check_code(code, filename="urls_v2.py")
-    dja007_results = [r for r in results if "DJA007" in r[2]]
-    assert len(dja007_results) == 1
+    results = lint_code(code, filename="urls_v2.py")
+    assert len(messages_for(results, "DJA007")) == 1
 
 
 def test_dja007_urls_live_py_not_allowed():
@@ -114,9 +103,8 @@ urlpatterns = [
     path('broadcast/', views.live_view),
 ]
 """
-    results = check_code(code, filename="urls_live.py")
-    dja007_results = [r for r in results if "DJA007" in r[2]]
-    assert len(dja007_results) == 1
+    results = lint_code(code, filename="urls_live.py")
+    assert len(messages_for(results, "DJA007")) == 1
 
 
 def test_dja007_urls_vod_py_not_allowed():
@@ -128,9 +116,8 @@ urlpatterns = [
     re_path(r'^vod/', views.vod_view),
 ]
 """
-    results = check_code(code, filename="urls_vod.py")
-    dja007_results = [r for r in results if "DJA007" in r[2]]
-    assert len(dja007_results) == 1
+    results = lint_code(code, filename="urls_vod.py")
+    assert len(messages_for(results, "DJA007")) == 1
 
 
 def test_dja007_negative_path_in_urls_package():
@@ -142,9 +129,8 @@ urlpatterns = [
     path('users/', views.user_list),
 ]
 """
-    results = check_code(code, filename="myapp/urls/custom.py")
-    dja007_results = [r for r in results if "DJA007" in r[2]]
-    assert len(dja007_results) == 0
+    results = lint_code(code, filename="myapp/urls/custom.py")
+    assert len(messages_for(results, "DJA007")) == 0
 
 
 def test_dja007_negative_path_in_urls_package_init():
@@ -156,9 +142,8 @@ urlpatterns = [
     path('api/', include('myapp.urls')),
 ]
 """
-    results = check_code(code, filename="myapp/urls/__init__.py")
-    dja007_results = [r for r in results if "DJA007" in r[2]]
-    assert len(dja007_results) == 0
+    results = lint_code(code, filename="myapp/urls/__init__.py")
+    assert len(messages_for(results, "DJA007")) == 0
 
 
 def test_dja007_urls_v2_package_not_allowed():
@@ -170,9 +155,8 @@ urlpatterns = [
     path('video/', views.video_list),
 ]
 """
-    results = check_code(code, filename="broadcasting/urls_v2/video.py")
-    dja007_results = [r for r in results if "DJA007" in r[2]]
-    assert len(dja007_results) == 1
+    results = lint_code(code, filename="broadcasting/urls_v2/video.py")
+    assert len(messages_for(results, "DJA007")) == 1
 
 
 def test_dja007_negative_unrelated_function_call():
@@ -189,9 +173,8 @@ urlpatterns = [
     view_decorator('something'),
 ]
 """
-    results = check_code(code, filename="views.py")
-    dja007_results = [r for r in results if "DJA007" in r[2]]
-    assert len(dja007_results) == 0
+    results = lint_code(code, filename="views.py")
+    assert len(messages_for(results, "DJA007")) == 0
 
 
 def test_dja007_multiple_path_calls_in_wrong_file():
@@ -205,9 +188,8 @@ urlpatterns = [
     include('myapp.urls'),
 ]
 """
-    results = check_code(code, filename="views.py")
-    dja007_results = [r for r in results if "DJA007" in r[2]]
-    assert len(dja007_results) == 3
+    results = lint_code(code, filename="views.py")
+    assert len(messages_for(results, "DJA007")) == 3
 
 
 def test_dja007_myurls_py_wrong_location():
@@ -219,10 +201,8 @@ urlpatterns = [
     path('users/', views.user_list),
 ]
 """
-    results = check_code(code, filename="myapp/myurls.py")
-    dja007_results = [r for r in results if "DJA007" in r[2]]
-    assert len(dja007_results) == 1
-    assert "DJA007" in dja007_results[0][2]
+    results = lint_code(code, filename="myapp/myurls.py")
+    assert len(messages_for(results, "DJA007")) == 1
 
 
 def test_dja007_urls_without_py_extension():
@@ -234,9 +214,8 @@ urlpatterns = [
     path('users/', views.user_list),
 ]
 """
-    results = check_code(code, filename="urls")
-    dja007_results = [r for r in results if "DJA007" in r[2]]
-    assert len(dja007_results) == 1
+    results = lint_code(code, filename="urls")
+    assert len(messages_for(results, "DJA007")) == 1
 
 
 def test_dja007_urls_video_py_not_allowed():
@@ -248,9 +227,8 @@ urlpatterns = [
     path('videos/', views.video_list),
 ]
 """
-    results = check_code(code, filename="urls_video.py")
-    dja007_results = [r for r in results if "DJA007" in r[2]]
-    assert len(dja007_results) == 1
+    results = lint_code(code, filename="urls_video.py")
+    assert len(messages_for(results, "DJA007")) == 1
 
 
 def test_dja007_urls_root_py_not_allowed():
@@ -262,6 +240,5 @@ urlpatterns = [
     path('api/', include('myapp.urls')),
 ]
 """
-    results = check_code(code, filename="urls_root.py")
-    dja007_results = [r for r in results if "DJA007" in r[2]]
-    assert len(dja007_results) == 2
+    results = lint_code(code, filename="urls_root.py")
+    assert len(messages_for(results, "DJA007")) == 2

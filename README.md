@@ -1,36 +1,79 @@
-# flake8-django-aixcon
+# pylint-django-aixcon
 
-A custom flake8 plugin enforcing Aixcon Django project conventions.
+A custom [pylint](https://pylint.readthedocs.io/) plugin enforcing Aixcon Django project
+conventions.
+
+> Migrated from the original `flake8-django-aixcon` plugin. The rule set (DJA001–DJA013)
+> is unchanged; the engine is now pylint (astroid-based) instead of flake8, and each rule
+> now also has a pylint message id and symbol. The `DJA0NN` code is kept in every message
+> text for continuity.
 
 ## Installation
 
 ```bash
-pip install flake8-django-aixcon
+pip install pylint-django-aixcon
 ```
 
 Or in a uv project:
 
 ```bash
-uv add --dev flake8-django-aixcon
+uv add --dev pylint-django-aixcon
+```
+
+## Usage
+
+Load the plugin and pylint picks up all DJA checks automatically. Configure it once in
+`pyproject.toml`:
+
+```toml
+[tool.pylint.main]
+load-plugins = ["pylint_django_aixcon"]
+```
+
+Then run pylint as usual:
+
+```bash
+pylint your_app/
+```
+
+Or load it ad-hoc from the command line:
+
+```bash
+pylint --load-plugins=pylint_django_aixcon your_app/
+```
+
+### Running only the DJA checks
+
+Each rule is a normal pylint message, so you can enable/disable it by symbol or by code.
+To run *only* the Aixcon Django checks (e.g. when pylint's built-in checks overlap with
+ruff), disable everything and re-enable this plugin's messages:
+
+```bash
+pylint --load-plugins=pylint_django_aixcon --disable=all \
+  --enable=django-bare-request-param-cast,django-filterset-in-parameters,django-sensitive-user-id-in-url,django-pagination-outside-pagination-module,django-view-outside-views-module,django-serializer-outside-serializers-module,django-url-outside-urls-module,django-convention-module-not-at-app-root,django-test-outside-tests-module,django-tag-constant-outside-tags-module,django-schema-tag-string-literal,django-schema-tag-not-from-tags-module,django-viewset-action-extend-schema \
+  your_app/
 ```
 
 ## Rules
 
-| Code       | Description                                                                                                                                     |
-|------------|-------------------------------------------------------------------------------------------------------------------------------------------------|
-| **DJA001** | Avoid bare `int()`/`float()` cast on request query/data params — use a `serializers.Serializer` instead to prevent 500 errors on invalid input  |
-| **DJA002** | Pass `FilterSet` classes through `filterset_to_parameters()` instead of hardcoding them in `@extend_schema(parameters=...)`                     |
-| **DJA003** | Use `/me/` endpoint pattern for sensitive user operations instead of exposing user id in URL (e.g., `/me/password/` not `/user/<pk>/password/`) |
-| **DJA004** | Custom pagination classes must be defined in `pagination.py` or a `pagination/` package at the app root                                         |
-| **DJA005** | APIView/ViewSet classes must be defined in `views.py` or a `views/` package at the app root                                                     |
-| **DJA006** | Custom serializer classes must be defined in `serializers.py` or a `serializers/` package at the app root                                       |
-| **DJA007** | URL pattern registrations must be defined in `urls.py` or a `urls/` package at the app root                                                     |
-| **DJA008** | Convention modules (views, serializers, urls, pagination, tags) must be at Django app root (directory containing `apps.py`)                     |
-| **DJA009** | Custom test case classes (`TestCase`, `APITestCase`, etc.) must be defined in `tests.py` or a `tests/` package at the app root                  |
-| **DJA010** | Tag constants used in `@extend_schema(tags=...)` (matching `APP_<X>_TAG`) must be defined in `tags.py` or a `tags/` package at the app root    |
-| **DJA011** | `@extend_schema(tags=...)`/`@extend_schema_view(tags=...)` must reference an imported constant (e.g., from `tags.py`), not a hardcoded string literal |
-| **DJA012** | Tag references in `@extend_schema(tags=...)`/`@extend_schema_view(tags=...)` must be imported from a tags module (`tags.py` or `app.tags`), not from `views.py` or elsewhere |
-| **DJA013** | ViewSet action methods must not use `@extend_schema` directly — document actions via `@extend_schema_view` at the class level instead              |
+All message ids use pylint's plugin-reserved block `99`. The `DJA0NN` code is retained
+inside each message text.
+
+| DJA        | pylint id | Symbol                                          | Description                                                                                                                    |
+|------------|-----------|-------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------|
+| **DJA001** | `W9901`   | `django-bare-request-param-cast`                | Avoid bare `int()`/`float()`/`Decimal()` cast on request query/data params — use a `serializers.Serializer` to prevent 500s   |
+| **DJA002** | `C9902`   | `django-filterset-in-parameters`                | Pass `FilterSet` classes through `filterset_to_parameters()` instead of hardcoding them in `@extend_schema(parameters=...)`   |
+| **DJA003** | `W9903`   | `django-sensitive-user-id-in-url`               | Use a `/me/` endpoint for sensitive user operations instead of exposing a user id in the URL                                   |
+| **DJA004** | `C9904`   | `django-pagination-outside-pagination-module`   | Pagination classes must be defined in `pagination.py` or a `pagination/` package                                              |
+| **DJA005** | `C9905`   | `django-view-outside-views-module`              | APIView/ViewSet classes must be defined in `views.py` or a `views/` package                                                   |
+| **DJA006** | `C9906`   | `django-serializer-outside-serializers-module`  | Serializer classes must be defined in `serializers.py` or a `serializers/` package                                            |
+| **DJA007** | `C9907`   | `django-url-outside-urls-module`                | URL pattern registrations must be defined in `urls.py` or a `urls/` package                                                   |
+| **DJA008** | `C9908`   | `django-convention-module-not-at-app-root`      | Convention modules (views, serializers, urls, pagination, tags, tests) must sit at the Django app root (dir with `apps.py`)   |
+| **DJA009** | `C9909`   | `django-test-outside-tests-module`              | Test-case classes must be defined in `tests.py` or a `tests/` package                                                         |
+| **DJA010** | `C9910`   | `django-tag-constant-outside-tags-module`       | Tag constants matching `APP_<X>_TAG` must be defined in `tags.py` or a `tags/` package                                        |
+| **DJA011** | `C9911`   | `django-schema-tag-string-literal`              | `@extend_schema(tags=...)` must reference an imported constant, not a hardcoded string literal                                |
+| **DJA012** | `C9912`   | `django-schema-tag-not-from-tags-module`        | Tag references in `@extend_schema(tags=...)` must be imported from a tags module, not from `views.py` or elsewhere            |
+| **DJA013** | `C9913`   | `django-viewset-action-extend-schema`           | ViewSet action methods must not use `@extend_schema` directly — document actions via `@extend_schema_view` at the class level |
 
 ## Examples
 
@@ -190,14 +233,13 @@ class FooViewSet(viewsets.ModelViewSet):
     serializer_class = FooSerializer
 ```
 
-## Running the Plugin
+## Development
 
 ```bash
-flake8 --select=DJA .
+uv sync
+uv run pytest
 ```
 
-Or with all enabled flake8 checks:
-
-```bash
-flake8 .
-```
+The checker lives in `pylint_django_aixcon/checker.py` (a single `BaseChecker`), with each
+rule's logic in its own `pylint_django_aixcon/rules/dja0NN.py` module. Tests drive the
+checker through pylint's `ASTWalker` + `UnittestLinter` (see `tests/utils.py`).

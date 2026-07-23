@@ -1,6 +1,6 @@
 """Tests for DJA012: tag references must be imported from tags modules."""
 
-from .utils import check_code
+from .utils import lint_code, messages_for
 
 
 class TestDja012Positive:
@@ -17,11 +17,8 @@ from drf_spectacular.utils import extend_schema
 def get(self, request):
     pass
 """
-        results = check_code(code, filename="views.py")
-        dja012_results = [r for r in results if "DJA012" in r[2]]
-        assert len(dja012_results) == 1, (
-            f"Expected 1 DJA012 violation, got {len(dja012_results)}"
-        )
+        results = lint_code(code, filename="views.py")
+        assert len(messages_for(results, "DJA012")) == 1
 
     def test_dja012_locally_defined_in_views(self):
         """Should flag tag defined locally in views.py and used in extend_schema."""
@@ -34,11 +31,8 @@ APP_TAG = "foo"
 def get(self, request):
     pass
 """
-        results = check_code(code, filename="views.py")
-        dja012_results = [r for r in results if "DJA012" in r[2]]
-        assert len(dja012_results) == 1, (
-            f"Expected 1 DJA012 violation, got {len(dja012_results)}"
-        )
+        results = lint_code(code, filename="views.py")
+        assert len(messages_for(results, "DJA012")) == 1
 
     def test_dja012_imported_from_serializers(self):
         """Should flag tag imported from serializers instead of tags."""
@@ -51,11 +45,8 @@ from drf_spectacular.utils import extend_schema
 def get(self, request):
     pass
 """
-        results = check_code(code, filename="views.py")
-        dja012_results = [r for r in results if "DJA012" in r[2]]
-        assert len(dja012_results) == 1, (
-            f"Expected 1 DJA012 violation, got {len(dja012_results)}"
-        )
+        results = lint_code(code, filename="views.py")
+        assert len(messages_for(results, "DJA012")) == 1
 
     def test_dja012_attribute_from_non_tags_module(self):
         """Should flag attribute access from non-tags module."""
@@ -68,11 +59,8 @@ from drf_spectacular.utils import extend_schema
 def get(self, request):
     pass
 """
-        results = check_code(code, filename="views.py")
-        dja012_results = [r for r in results if "DJA012" in r[2]]
-        assert len(dja012_results) == 1, (
-            f"Expected 1 DJA012 violation, got {len(dja012_results)}"
-        )
+        results = lint_code(code, filename="views.py")
+        assert len(messages_for(results, "DJA012")) == 1
 
     def test_dja012_mixed_valid_and_invalid(self):
         """Should flag only the invalid reference in mixed list."""
@@ -85,13 +73,11 @@ from drf_spectacular.utils import extend_schema
 def get(self, request):
     pass
 """
-        results = check_code(code, filename="views.py")
-        dja012_results = [r for r in results if "DJA012" in r[2]]
-        assert len(dja012_results) == 1, (
-            f"Expected 1 DJA012 violation (only OTHER_TAG), got {len(dja012_results)}"
-        )
+        results = lint_code(code, filename="views.py")
+        dja012_results = messages_for(results, "DJA012")
+        assert len(dja012_results) == 1
         # Verify it's flagging the correct element (OTHER_TAG at higher column offset)
-        assert dja012_results[0][0] > 0  # Has a line number
+        assert dja012_results[0].line > 0
 
 
 class TestDja012Negative:
@@ -108,9 +94,8 @@ from drf_spectacular.utils import extend_schema
 def get(self, request):
     pass
 """
-        results = check_code(code, filename="views.py")
-        dja012_results = [r for r in results if "DJA012" in r[2]]
-        assert len(dja012_results) == 0, "Should not flag tags imported from .tags"
+        results = lint_code(code, filename="views.py")
+        assert len(messages_for(results, "DJA012")) == 0
 
     def test_dja012_negative_imported_from_core_tags(self):
         """Should NOT flag tag imported from core.tags."""
@@ -123,9 +108,8 @@ from drf_spectacular.utils import extend_schema
 def get(self, request):
     pass
 """
-        results = check_code(code, filename="views.py")
-        dja012_results = [r for r in results if "DJA012" in r[2]]
-        assert len(dja012_results) == 0, "Should not flag tags imported from core.tags"
+        results = lint_code(code, filename="views.py")
+        assert len(messages_for(results, "DJA012")) == 0
 
     def test_dja012_negative_multiple_imports_from_tags(self):
         """Should NOT flag multiple tags imported from tags module."""
@@ -138,9 +122,8 @@ from drf_spectacular.utils import extend_schema
 def get(self, request):
     pass
 """
-        results = check_code(code, filename="views.py")
-        dja012_results = [r for r in results if "DJA012" in r[2]]
-        assert len(dja012_results) == 0, "Should not flag multiple tags from tags module"
+        results = lint_code(code, filename="views.py")
+        assert len(messages_for(results, "DJA012")) == 0
 
     def test_dja012_negative_wildcard_import_from_tags(self):
         """Should NOT flag tags with wildcard import from tags module."""
@@ -153,9 +136,8 @@ from drf_spectacular.utils import extend_schema
 def get(self, request):
     pass
 """
-        results = check_code(code, filename="views.py")
-        dja012_results = [r for r in results if "DJA012" in r[2]]
-        assert len(dja012_results) == 0, "Should not flag with wildcard import from tags"
+        results = lint_code(code, filename="views.py")
+        assert len(messages_for(results, "DJA012")) == 0
 
     def test_dja012_negative_module_alias_import(self):
         """Should NOT flag attribute access from tags module alias."""
@@ -168,9 +150,8 @@ from drf_spectacular.utils import extend_schema
 def get(self, request):
     pass
 """
-        results = check_code(code, filename="views.py")
-        dja012_results = [r for r in results if "DJA012" in r[2]]
-        assert len(dja012_results) == 0, "Should not flag attribute access from tags alias"
+        results = lint_code(code, filename="views.py")
+        assert len(messages_for(results, "DJA012")) == 0
 
     def test_dja012_negative_module_import_with_asname(self):
         """Should NOT flag attribute access from import X.tags as Y."""
@@ -183,9 +164,8 @@ from drf_spectacular.utils import extend_schema
 def get(self, request):
     pass
 """
-        results = check_code(code, filename="views.py")
-        dja012_results = [r for r in results if "DJA012" in r[2]]
-        assert len(dja012_results) == 0, "Should not flag import core.tags as alias"
+        results = lint_code(code, filename="views.py")
+        assert len(messages_for(results, "DJA012")) == 0
 
     def test_dja012_negative_in_tags_file_itself(self):
         """Should NOT flag references within tags.py file itself."""
@@ -198,9 +178,8 @@ APP_TAG = "foo"
 def get(self, request):
     pass
 """
-        results = check_code(code, filename="tags.py")
-        dja012_results = [r for r in results if "DJA012" in r[2]]
-        assert len(dja012_results) == 0, "Should not flag references in tags.py itself"
+        results = lint_code(code, filename="tags.py")
+        assert len(messages_for(results, "DJA012")) == 0
 
     def test_dja012_negative_in_tags_package(self):
         """Should NOT flag references within tags/ package."""
@@ -213,9 +192,8 @@ APP_TAG = "foo"
 def get(self, request):
     pass
 """
-        results = check_code(code, filename="myapp/tags/custom.py")
-        dja012_results = [r for r in results if "DJA012" in r[2]]
-        assert len(dja012_results) == 0, "Should not flag references in tags/ package"
+        results = lint_code(code, filename="myapp/tags/custom.py")
+        assert len(messages_for(results, "DJA012")) == 0
 
     def test_dja012_negative_string_literal_only(self):
         """Should NOT flag pure string literals (DJA011 job, not DJA012)."""
@@ -226,9 +204,8 @@ from drf_spectacular.utils import extend_schema
 def get(self, request):
     pass
 """
-        results = check_code(code, filename="views.py")
-        dja012_results = [r for r in results if "DJA012" in r[2]]
-        assert len(dja012_results) == 0, "Should not flag string literals (DJA011 job)"
+        results = lint_code(code, filename="views.py")
+        assert len(messages_for(results, "DJA012")) == 0
 
     def test_dja012_negative_function_call(self):
         """Should NOT flag function call results."""
@@ -242,9 +219,8 @@ def get_tags():
 def get(self, request):
     pass
 """
-        results = check_code(code, filename="views.py")
-        dja012_results = [r for r in results if "DJA012" in r[2]]
-        assert len(dja012_results) == 0, "Should not flag function call results"
+        results = lint_code(code, filename="views.py")
+        assert len(messages_for(results, "DJA012")) == 0
 
     def test_dja012_negative_starred_expression(self):
         """Should NOT flag starred expressions."""
@@ -258,9 +234,8 @@ def get_tags():
 def get(self, request):
     pass
 """
-        results = check_code(code, filename="views.py")
-        dja012_results = [r for r in results if "DJA012" in r[2]]
-        assert len(dja012_results) == 0, "Should not flag starred expressions"
+        results = lint_code(code, filename="views.py")
+        assert len(messages_for(results, "DJA012")) == 0
 
     def test_dja012_negative_not_extend_schema_call(self):
         """Should NOT flag tags in non-extend_schema decorators."""
@@ -269,9 +244,8 @@ def get(self, request):
 def get(self, request):
     pass
 """
-        results = check_code(code, filename="views.py")
-        dja012_results = [r for r in results if "DJA012" in r[2]]
-        assert len(dja012_results) == 0, "Should not flag non-extend_schema calls"
+        results = lint_code(code, filename="views.py")
+        assert len(messages_for(results, "DJA012")) == 0
 
     def test_dja012_negative_nested_in_extend_schema_view(self):
         """Should NOT flag valid tags nested in extend_schema_view."""
@@ -286,9 +260,8 @@ from drf_spectacular.utils import extend_schema, extend_schema_view
 class MyViewSet:
     pass
 """
-        results = check_code(code, filename="views.py")
-        dja012_results = [r for r in results if "DJA012" in r[2]]
-        assert len(dja012_results) == 0, "Should not flag valid tags in nested extend_schema"
+        results = lint_code(code, filename="views.py")
+        assert len(messages_for(results, "DJA012")) == 0
 
     def test_dja012_nested_in_extend_schema_view_invalid(self):
         """Should flag invalid tags nested in extend_schema_view."""
@@ -303,8 +276,5 @@ from drf_spectacular.utils import extend_schema, extend_schema_view
 class MyViewSet:
     pass
 """
-        results = check_code(code, filename="views.py")
-        dja012_results = [r for r in results if "DJA012" in r[2]]
-        assert len(dja012_results) == 1, (
-            f"Should flag invalid tags in nested extend_schema, got {len(dja012_results)}"
-        )
+        results = lint_code(code, filename="views.py")
+        assert len(messages_for(results, "DJA012")) == 1

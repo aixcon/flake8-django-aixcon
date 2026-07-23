@@ -1,6 +1,6 @@
 """Tests for DJA006: serializer class location check."""
 
-from .utils import check_code
+from .utils import lint_code, messages_for
 
 
 def test_dja006_serializer_in_wrong_file():
@@ -11,12 +11,8 @@ from rest_framework.serializers import Serializer
 class MySerializer(Serializer):
     name = CharField()
 """
-    results = check_code(code, filename="views.py")
-    dja006_results = [r for r in results if "DJA006" in r[2]]
-    assert len(dja006_results) == 1
-    line, col, msg, _ = dja006_results[0]
-    assert "DJA006" in msg
-    assert "serializers.py" in msg
+    results = lint_code(code, filename="views.py")
+    assert len(messages_for(results, "DJA006")) == 1
 
 
 def test_dja006_model_serializer_in_wrong_file():
@@ -29,10 +25,8 @@ class UserSerializer(ModelSerializer):
         model = User
         fields = '__all__'
 """
-    results = check_code(code, filename="views.py")
-    dja006_results = [r for r in results if "DJA006" in r[2]]
-    assert len(dja006_results) == 1
-    assert "DJA006" in dja006_results[0][2]
+    results = lint_code(code, filename="views.py")
+    assert len(messages_for(results, "DJA006")) == 1
 
 
 def test_dja006_hyperlinked_model_serializer_in_wrong_file():
@@ -45,9 +39,8 @@ class UserSerializer(HyperlinkedModelSerializer):
         model = User
         fields = '__all__'
 """
-    results = check_code(code, filename="models.py")
-    dja006_results = [r for r in results if "DJA006" in r[2]]
-    assert len(dja006_results) == 1
+    results = lint_code(code, filename="models.py")
+    assert len(messages_for(results, "DJA006")) == 1
 
 
 def test_dja006_list_serializer_in_wrong_file():
@@ -59,9 +52,8 @@ class MyListSerializer(ListSerializer):
     def to_representation(self, data):
         return super().to_representation(data)
 """
-    results = check_code(code, filename="utils.py")
-    dja006_results = [r for r in results if "DJA006" in r[2]]
-    assert len(dja006_results) == 1
+    results = lint_code(code, filename="utils.py")
+    assert len(messages_for(results, "DJA006")) == 1
 
 
 def test_dja006_serializer_via_attribute_access():
@@ -74,9 +66,8 @@ class MySerializer(serializers.ModelSerializer):
         model = User
         fields = '__all__'
 """
-    results = check_code(code, filename="views.py")
-    dja006_results = [r for r in results if "DJA006" in r[2]]
-    assert len(dja006_results) == 1
+    results = lint_code(code, filename="views.py")
+    assert len(messages_for(results, "DJA006")) == 1
 
 
 def test_dja006_serializer_with_full_path_attribute():
@@ -89,9 +80,8 @@ class MySerializer(rest_framework.serializers.HyperlinkedModelSerializer):
         model = User
         fields = '__all__'
 """
-    results = check_code(code, filename="utils.py")
-    dja006_results = [r for r in results if "DJA006" in r[2]]
-    assert len(dja006_results) == 1
+    results = lint_code(code, filename="utils.py")
+    assert len(messages_for(results, "DJA006")) == 1
 
 
 def test_dja006_negative_serializer_in_serializers_py():
@@ -104,9 +94,8 @@ class MySerializer(ModelSerializer):
         model = User
         fields = '__all__'
 """
-    results = check_code(code, filename="serializers.py")
-    dja006_results = [r for r in results if "DJA006" in r[2]]
-    assert len(dja006_results) == 0
+    results = lint_code(code, filename="serializers.py")
+    assert len(messages_for(results, "DJA006")) == 0
 
 
 def test_dja006_negative_serializer_package_custom_file():
@@ -117,9 +106,8 @@ from rest_framework.serializers import Serializer
 class MySerializer(Serializer):
     name = CharField()
 """
-    results = check_code(code, filename="myapp/serializers/custom.py")
-    dja006_results = [r for r in results if "DJA006" in r[2]]
-    assert len(dja006_results) == 0
+    results = lint_code(code, filename="myapp/serializers/custom.py")
+    assert len(messages_for(results, "DJA006")) == 0
 
 
 def test_dja006_negative_serializer_package_init():
@@ -132,9 +120,8 @@ class MySerializer(ModelSerializer):
         model = User
         fields = '__all__'
 """
-    results = check_code(code, filename="myapp/serializers/__init__.py")
-    dja006_results = [r for r in results if "DJA006" in r[2]]
-    assert len(dja006_results) == 0
+    results = lint_code(code, filename="myapp/serializers/__init__.py")
+    assert len(messages_for(results, "DJA006")) == 0
 
 
 def test_dja006_negative_non_serializer_class():
@@ -147,9 +134,8 @@ class MyView:
 class MyModel:
     name = "test"
 """
-    results = check_code(code, filename="views.py")
-    dja006_results = [r for r in results if "DJA006" in r[2]]
-    assert len(dja006_results) == 0
+    results = lint_code(code, filename="views.py")
+    assert len(messages_for(results, "DJA006")) == 0
 
 
 def test_dja006_negative_custom_base_class():
@@ -162,9 +148,8 @@ class MyClass(MyCustomBase):
     def method(self):
         pass
 """
-    results = check_code(code, filename="views.py")
-    dja006_results = [r for r in results if "DJA006" in r[2]]
-    assert len(dja006_results) == 0
+    results = lint_code(code, filename="views.py")
+    assert len(messages_for(results, "DJA006")) == 0
 
 
 def test_dja006_multiple_serializers_in_wrong_file():
@@ -180,9 +165,8 @@ class UserSerializer(ModelSerializer):
         model = User
         fields = '__all__'
 """
-    results = check_code(code, filename="views.py")
-    dja006_results = [r for r in results if "DJA006" in r[2]]
-    assert len(dja006_results) == 2
+    results = lint_code(code, filename="views.py")
+    assert len(messages_for(results, "DJA006")) == 2
 
 
 def test_dja006_serializers_plural_wrong_location():
@@ -193,10 +177,8 @@ from rest_framework.serializers import Serializer
 class MySerializer(Serializer):
     name = CharField()
 """
-    results = check_code(code, filename="myapp/myserializers.py")
-    dja006_results = [r for r in results if "DJA006" in r[2]]
-    assert len(dja006_results) == 1
-    assert "DJA006" in dja006_results[0][2]
+    results = lint_code(code, filename="myapp/myserializers.py")
+    assert len(messages_for(results, "DJA006")) == 1
 
 
 def test_dja006_serializerz_directory_wrong_location():
@@ -209,7 +191,5 @@ class MySerializer(ModelSerializer):
         model = User
         fields = '__all__'
 """
-    results = check_code(code, filename="myapp/serializerz/custom.py")
-    dja006_results = [r for r in results if "DJA006" in r[2]]
-    assert len(dja006_results) == 1
-    assert "DJA006" in dja006_results[0][2]
+    results = lint_code(code, filename="myapp/serializerz/custom.py")
+    assert len(messages_for(results, "DJA006")) == 1

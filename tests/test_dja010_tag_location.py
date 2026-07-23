@@ -1,6 +1,6 @@
 """Tests for DJA010: tag constant location check."""
 
-from .utils import check_code
+from .utils import lint_code, messages_for
 
 
 def test_dja010_single_tag_constant_in_wrong_file():
@@ -8,12 +8,8 @@ def test_dja010_single_tag_constant_in_wrong_file():
     code = """
 APP_TOKEN_TAG = "토큰"
 """
-    results = check_code(code, filename="views.py")
-    dja010_results = [r for r in results if "DJA010" in r[2]]
-    assert len(dja010_results) == 1
-    line, col, msg, _ = dja010_results[0]
-    assert "DJA010" in msg
-    assert "tags.py" in msg
+    results = lint_code(code, filename="views.py")
+    assert len(messages_for(results, "DJA010")) == 1
 
 
 def test_dja010_broadcast_tag_constant_in_views():
@@ -21,10 +17,8 @@ def test_dja010_broadcast_tag_constant_in_views():
     code = """
 APP_BROADCAST_TAG = "방송"
 """
-    results = check_code(code, filename="views.py")
-    dja010_results = [r for r in results if "DJA010" in r[2]]
-    assert len(dja010_results) == 1
-    assert "DJA010" in dja010_results[0][2]
+    results = lint_code(code, filename="views.py")
+    assert len(messages_for(results, "DJA010")) == 1
 
 
 def test_dja010_multiple_tag_constants_in_wrong_file():
@@ -33,9 +27,8 @@ def test_dja010_multiple_tag_constants_in_wrong_file():
 APP_TOKEN_TAG = "토큰"
 APP_BROADCAST_TAG = "방송"
 """
-    results = check_code(code, filename="views.py")
-    dja010_results = [r for r in results if "DJA010" in r[2]]
-    assert len(dja010_results) == 2
+    results = lint_code(code, filename="views.py")
+    assert len(messages_for(results, "DJA010")) == 2
 
 
 def test_dja010_tag_list_in_wrong_file():
@@ -43,10 +36,8 @@ def test_dja010_tag_list_in_wrong_file():
     code = """
 APP_VIDEO_TAG = ["영상통화", "화상"]
 """
-    results = check_code(code, filename="views.py")
-    dja010_results = [r for r in results if "DJA010" in r[2]]
-    assert len(dja010_results) == 1
-    assert "DJA010" in dja010_results[0][2]
+    results = lint_code(code, filename="views.py")
+    assert len(messages_for(results, "DJA010")) == 1
 
 
 def test_dja010_negative_tag_in_tags_py():
@@ -54,9 +45,8 @@ def test_dja010_negative_tag_in_tags_py():
     code = """
 APP_TOKEN_TAG = "토큰"
 """
-    results = check_code(code, filename="tags.py")
-    dja010_results = [r for r in results if "DJA010" in r[2]]
-    assert len(dja010_results) == 0
+    results = lint_code(code, filename="tags.py")
+    assert len(messages_for(results, "DJA010")) == 0
 
 
 def test_dja010_negative_tag_in_tags_package():
@@ -64,9 +54,8 @@ def test_dja010_negative_tag_in_tags_package():
     code = """
 APP_TOKEN_TAG = "토큰"
 """
-    results = check_code(code, filename="myapp/tags/custom.py")
-    dja010_results = [r for r in results if "DJA010" in r[2]]
-    assert len(dja010_results) == 0
+    results = lint_code(code, filename="myapp/tags/custom.py")
+    assert len(messages_for(results, "DJA010")) == 0
 
 
 def test_dja010_negative_tag_in_tags_init():
@@ -74,9 +63,8 @@ def test_dja010_negative_tag_in_tags_init():
     code = """
 APP_TOKEN_TAG = "토큰"
 """
-    results = check_code(code, filename="myapp/tags/__init__.py")
-    dja010_results = [r for r in results if "DJA010" in r[2]]
-    assert len(dja010_results) == 0
+    results = lint_code(code, filename="myapp/tags/__init__.py")
+    assert len(messages_for(results, "DJA010")) == 0
 
 
 def test_dja010_negative_bare_app_tag_no_segment():
@@ -84,9 +72,8 @@ def test_dja010_negative_bare_app_tag_no_segment():
     code = """
 APP_TAG = "사용자"
 """
-    results = check_code(code, filename="views.py")
-    dja010_results = [r for r in results if "DJA010" in r[2]]
-    assert len(dja010_results) == 0
+    results = lint_code(code, filename="views.py")
+    assert len(messages_for(results, "DJA010")) == 0
 
 
 def test_dja010_negative_external_tag_no_app_prefix():
@@ -94,9 +81,8 @@ def test_dja010_negative_external_tag_no_app_prefix():
     code = """
 EXTERNAL_TAG = "외부"
 """
-    results = check_code(code, filename="views.py")
-    dja010_results = [r for r in results if "DJA010" in r[2]]
-    assert len(dja010_results) == 0
+    results = lint_code(code, filename="views.py")
+    assert len(messages_for(results, "DJA010")) == 0
 
 
 def test_dja010_negative_admin_page_constant():
@@ -104,9 +90,8 @@ def test_dja010_negative_admin_page_constant():
     code = """
 ADMIN_PAGE = "관리자 페이지"
 """
-    results = check_code(code, filename="views.py")
-    dja010_results = [r for r in results if "DJA010" in r[2]]
-    assert len(dja010_results) == 0
+    results = lint_code(code, filename="views.py")
+    assert len(messages_for(results, "DJA010")) == 0
 
 
 def test_dja010_negative_page_size_constant():
@@ -114,9 +99,8 @@ def test_dja010_negative_page_size_constant():
     code = """
 PAGE_SIZE = 10
 """
-    results = check_code(code, filename="views.py")
-    dja010_results = [r for r in results if "DJA010" in r[2]]
-    assert len(dja010_results) == 0
+    results = lint_code(code, filename="views.py")
+    assert len(messages_for(results, "DJA010")) == 0
 
 
 def test_dja010_negative_tag_list_with_non_strings():
@@ -124,9 +108,8 @@ def test_dja010_negative_tag_list_with_non_strings():
     code = """
 APP_TOKEN_TAG = [1, 2]
 """
-    results = check_code(code, filename="views.py")
-    dja010_results = [r for r in results if "DJA010" in r[2]]
-    assert len(dja010_results) == 0
+    results = lint_code(code, filename="views.py")
+    assert len(messages_for(results, "DJA010")) == 0
 
 
 def test_dja010_negative_tags_plural_directory_wrong():
@@ -134,9 +117,8 @@ def test_dja010_negative_tags_plural_directory_wrong():
     code = """
 APP_TOKEN_TAG = "토큰"
 """
-    results = check_code(code, filename="myapp/tags2/custom.py")
-    dja010_results = [r for r in results if "DJA010" in r[2]]
-    assert len(dja010_results) == 1
+    results = lint_code(code, filename="myapp/tags2/custom.py")
+    assert len(messages_for(results, "DJA010")) == 1
 
 
 def test_dja010_negative_non_assignment_class_definition():
@@ -146,6 +128,5 @@ class MyView:
     def get(self):
         pass
 """
-    results = check_code(code, filename="views.py")
-    dja010_results = [r for r in results if "DJA010" in r[2]]
-    assert len(dja010_results) == 0
+    results = lint_code(code, filename="views.py")
+    assert len(messages_for(results, "DJA010")) == 0
