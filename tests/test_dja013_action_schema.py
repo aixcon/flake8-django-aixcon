@@ -1,15 +1,6 @@
 """Tests for DJA013: ViewSet action method @extend_schema check."""
 
-import ast
-
-from flake8_django_aixcon.checks import DjangoAixconChecker
-
-
-def check_code(code_str, filename="test.py"):
-    """Parse code and run the checker with custom filename."""
-    tree = ast.parse(code_str)
-    checker = DjangoAixconChecker(tree=tree, filename=filename)
-    return list(checker.run())
+from tests.utils import check_code
 
 
 def test_dja013_extend_schema_on_list_action():

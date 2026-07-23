@@ -1,15 +1,6 @@
 """Tests for DJA002: FilterSet passed to parameters= instead of filterset_to_parameters()."""
 
-import ast
-
-from flake8_django_aixcon.checks import DjangoAixconChecker
-
-
-def check_code(code_str):
-    """Parse code and run the checker."""
-    tree = ast.parse(code_str)
-    checker = DjangoAixconChecker(tree=tree, filename="test.py")
-    return list(checker.run())
+from .utils import check_code
 
 
 def test_dja002_filterset_in_parameters_list():

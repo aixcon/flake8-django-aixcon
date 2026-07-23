@@ -1,15 +1,6 @@
 """Tests for DJA001: bare int()/float() cast on request param .get(...)"""
 
-import ast
-
-from flake8_django_aixcon.checks import DjangoAixconChecker
-
-
-def check_code(code_str):
-    """Parse code and run the checker."""
-    tree = ast.parse(code_str)
-    checker = DjangoAixconChecker(tree=tree, filename="test.py")
-    return list(checker.run())
+from .utils import check_code
 
 
 def test_dja001_bare_int_on_query_params_get():

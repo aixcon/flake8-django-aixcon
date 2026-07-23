@@ -1,15 +1,6 @@
 """Tests for DJA011: extend_schema tags should reference constants, not string literals."""
 
-import ast
-
-from flake8_django_aixcon.checks import DjangoAixconChecker
-
-
-def check_code(code_str):
-    """Parse code and run the checker."""
-    tree = ast.parse(code_str)
-    checker = DjangoAixconChecker(tree=tree, filename="test.py")
-    return list(checker.run())
+from .utils import check_code
 
 
 def test_dja011_single_string_literal_in_tags_list():

@@ -1,15 +1,6 @@
 """Tests for DJA003: sensitive user action exposes user id in URL instead of using /me/"""
 
-import ast
-
-from flake8_django_aixcon.checks import DjangoAixconChecker
-
-
-def check_code(code_str):
-    """Parse code and run the checker."""
-    tree = ast.parse(code_str)
-    checker = DjangoAixconChecker(tree=tree, filename="test.py")
-    return list(checker.run())
+from .utils import check_code
 
 
 def test_dja003_path_user_pk_password():

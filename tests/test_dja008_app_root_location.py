@@ -1,15 +1,6 @@
 """Tests for DJA008: view/serializer/url/pagination module location check."""
 
-import ast
-
-from flake8_django_aixcon.checks import DjangoAixconChecker
-
-
-def check_code_at_path(code_str, filepath):
-    """Parse code and run the checker with real filepath."""
-    tree = ast.parse(code_str)
-    checker = DjangoAixconChecker(tree=tree, filename=filepath)
-    return list(checker.run())
+from tests.utils import check_code_at_path
 
 
 def test_dja008_violation_views_nested_under_app(tmp_path):
